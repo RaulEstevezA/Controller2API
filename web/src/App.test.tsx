@@ -41,9 +41,29 @@ describe('App', () => {
     expect(screen.getByText('Processed locally')).not.toBeNull()
   })
 
+  it('loads an example into the Controllers pane and says what was read', async () => {
+    renderApp()
+    expect(screen.getByText('Paste or open your controllers to start.')).not.toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: 'Online shop (Java)' }))
+    expect(await screen.findByText('Java · 1 controller, 3 other types')).not.toBeNull()
+    fireEvent.click(screen.getByRole('tab', { name: 'Contract' }))
+    expect(await screen.findByText('6 operations of the code made sure by the contract')).not.toBeNull()
+  })
+
+  it('says when a controller already has HTTP of its own', async () => {
+    renderApp()
+    fireEvent.click(screen.getByRole('button', { name: 'Tasks (NestJS)' }))
+    expect(await screen.findByText('TypeScript · 1 controller, 3 other types · 1 with HTTP of its own')).not.toBeNull()
+  })
+
   it('shows the three parts of the workspace', () => {
     renderApp()
     for (const name of ['Controllers', 'Endpoints', 'Project']) expect(screen.getByRole('region', { name })).not.toBeNull()
-    expect(screen.getAllByRole('tab').map((tab) => tab.textContent)).toEqual(['Controllers', 'Endpoints', 'Project'])
+    expect(
+      screen
+        .getAllByRole('tab')
+        .map((tab) => tab.textContent)
+        .slice(0, 3),
+    ).toEqual(['Controllers', 'Endpoints', 'Project'])
   })
 })

@@ -1,0 +1,87 @@
+/* Controllers pane: the editor fills the body; a layer shows where a dragged file will be opened
+   (personal_web_style patterns/data-input.md). */
+
+/* The section tabs keep their height; the editor takes the rest of the body */
+.controllers-pane__body {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.controllers-pane__editor {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+
+.controllers-pane__drop {
+  position: absolute;
+  inset: var(--space-8);
+  display: grid;
+  place-items: center;
+  border: 2px dashed var(--accent);
+  border-radius: var(--radius);
+  background: var(--overlay);
+  color: var(--accent-text);
+  font-weight: var(--weight-medium);
+  pointer-events: none;
+}
+
+.controllers-pane__status {
+  color: var(--muted);
+}
+
+.controllers-pane__status--ok {
+  color: var(--success);
+}
+
+.controllers-pane__status--warning {
+  color: var(--warning);
+}
+
+.controllers-pane__status--error {
+  color: var(--danger);
+}
+
+/* Section tabs under the pane header (personal_web_style components/tabs.md, "Pestañas de sección") */
+.section-tabs {
+  display: flex;
+  gap: var(--space-2);
+  padding: var(--space-6) var(--space-8) 0;
+  border-bottom: var(--border-line);
+  overflow-x: auto;
+}
+
+.section-tabs__tab {
+  display: flex;
+  align-items: center;
+  gap: var(--space-6);
+  padding: var(--space-6) var(--space-12);
+  border: var(--border-width) solid transparent;
+  border-bottom: none;
+  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+  background: none;
+  color: var(--muted);
+  font-size: var(--font-label);
+  font-weight: var(--weight-medium);
+  cursor: pointer;
+}
+
+.section-tabs__tab:hover {
+  color: var(--text);
+}
+
+.section-tabs__tab[aria-selected='true'] {
+  border-color: var(--border);
+  background: var(--page-bg);
+  color: var(--text);
+}
+
+.section-tabs__count {
+  padding: 0 var(--space-6);
+  border-radius: var(--radius-pill);
+  background: var(--surface-raised);
+  color: var(--muted);
+  font-size: var(--font-caption);
+  font-weight: var(--weight-semibold);
+}
