@@ -2,7 +2,7 @@
 
 Desktop version of Controller2API: Python + PySide6.
 
-It does the same as the web version, on your computer and without a browser: it passes the same test cases from [`shared/test-cases/`](../shared/README.md), proposes the same endpoints and writes exactly the same project files for every framework and option.
+It does the same as the web version, on your computer and without a browser, and passes the same test cases from [`shared/test-cases/`](../shared/README.md). Like the web version, it is being rebuilt to read controllers and does not read or write anything yet.
 
 What the tool does and its philosophy are in the [main README](../README_en.md).
 
@@ -37,9 +37,7 @@ The code is the one in this repository, and the files are built by GitHub Action
 ## Differences with the web version
 
 - It works without going online: there are no links to the other tools.
-- "Remember on this computer" keeps the work in the application's settings, until you delete it.
-- **Save file**, **OpenAPI** and **Save .zip** ask where to save; the whole project is saved as a `.zip`.
-- The Models and Endpoints panes are side by side and the Project pane is under them; the dividers between them can be dragged.
+- The Controllers and Endpoints panes are side by side and the Project pane is under them; the dividers between them can be dragged.
 
 ## Run locally
 
@@ -50,9 +48,9 @@ cd desktop
 python3 -m venv .venv
 source .venv/bin/activate          # Windows: .venv\Scripts\activate
 pip install -e ".[dev]"
-python -m pytest                   # tests (shared cases from shared/test-cases/)
+python -m pytest                   # tests
 ruff check .                       # static analysis
-python -m controller2api                 # run the application
+python -m controller2api           # run the application
 ```
 
 ## Build the executable
@@ -63,19 +61,16 @@ pyinstaller packaging/controller2api.spec
 dist/Controller2API.app/Contents/MacOS/Controller2API --smoke-test   # macOS; dist/Controller2API/Controller2API elsewhere
 ```
 
-The result is in `dist/`: `Controller2API.app` on macOS and a `Controller2API` folder with the executable on Windows and Linux. PyInstaller does not cross-compile: each system is built on its own operating system. `--smoke-test` opens the window, loads every example, writes the project of every framework, reads a YAML document and saves a `.zip` and a project, to check that nothing was left out of the package.
+The result is in `dist/`: `Controller2API.app` on macOS and a `Controller2API` folder with the executable on Windows and Linux. PyInstaller does not cross-compile: each system is built on its own operating system. `--smoke-test` opens the window and shows it in both languages, to check that nothing was left out of the package.
 
 ## Structure
 
 ```
 controller2api/
-  core/          The same logic as web/src/core/, module by module: model, importers, analysis, design, validation,
-                 compatibility, OpenAPI, generators, export and projects
-  ui/            The window (PySide6): models, endpoints and project panes, project bar, texts and theme
-  workspace.py   Reading the input, as web/src/app/workspace.ts
-  examples.py    The built-in examples, the same as web/src/examples/
+  ui/            The window (PySide6): presentation, the three panes, texts and theme
+  assets/        The icon, the same SVG as web/public/favicon.svg
 packaging/       PyInstaller spec, launcher, smoke test and icons
-tests/           Shared cases (calls, outputs, variants), the verified stacks and the window
+tests/           The window
 ```
 
 ## Developer

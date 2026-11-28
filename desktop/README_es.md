@@ -2,7 +2,7 @@
 
 Versión de escritorio de Controller2API: Python + PySide6.
 
-Hace lo mismo que la versión web, en tu equipo y sin navegador: pasa los mismos casos de prueba de [`shared/test-cases/`](../shared/README.md), propone los mismos endpoints y escribe exactamente los mismos archivos de proyecto para cada framework y opción.
+Hace lo mismo que la versión web, en tu equipo y sin navegador, y pasa los mismos casos de prueba de [`shared/test-cases/`](../shared/README.md). Como la versión web, se está reconstruyendo para leer controladores y todavía no lee ni escribe nada.
 
 Qué hace la herramienta y su filosofía están en el [README principal](../README_es.md).
 
@@ -36,10 +36,8 @@ El código es el de este repositorio y los archivos los compila GitHub Actions (
 
 ## Diferencias con la versión web
 
-- Funciona sin conexión: no hay enlaces a las otras herramientas.
-- «Recordar en este equipo» guarda el trabajo en los ajustes de la aplicación, hasta que lo borres.
-- **Guardar archivo**, **OpenAPI** y **Guardar .zip** preguntan dónde guardar; el proyecto completo se guarda en un `.zip`.
-- Los paneles Modelos y Endpoints están uno al lado del otro y el panel Proyecto debajo; los separadores se pueden arrastrar.
+- Funciona sin conexión: no tiene enlaces a las demás herramientas.
+- Los paneles Controladores y Endpoints están uno al lado del otro y el panel Proyecto debajo; los separadores se pueden arrastrar.
 
 ## Ejecutar en local
 
@@ -50,9 +48,9 @@ cd desktop
 python3 -m venv .venv
 source .venv/bin/activate          # Windows: .venv\Scripts\activate
 pip install -e ".[dev]"
-python -m pytest                   # tests (casos compartidos de shared/test-cases/)
+python -m pytest                   # pruebas
 ruff check .                       # análisis estático
-python -m controller2api                 # abrir la aplicación
+python -m controller2api           # abrir la aplicación
 ```
 
 ## Generar el ejecutable
@@ -63,19 +61,16 @@ pyinstaller packaging/controller2api.spec
 dist/Controller2API.app/Contents/MacOS/Controller2API --smoke-test   # macOS; dist/Controller2API/Controller2API en los demás
 ```
 
-El resultado queda en `dist/`: `Controller2API.app` en macOS y una carpeta `Controller2API` con el ejecutable en Windows y Linux. PyInstaller no compila para otros sistemas: cada uno se genera en su propio sistema operativo. `--smoke-test` abre la ventana, carga todos los ejemplos, escribe el proyecto de cada framework, lee un documento YAML y guarda un `.zip` y un proyecto, para comprobar que no falta nada en el paquete.
+El resultado queda en `dist/`: `Controller2API.app` en macOS y una carpeta `Controller2API` con el ejecutable en Windows y Linux. PyInstaller no compila para otros sistemas: cada uno se genera en su propio sistema operativo. `--smoke-test` abre la ventana y la muestra en los dos idiomas, para comprobar que no falta nada en el paquete.
 
 ## Estructura
 
 ```
 controller2api/
-  core/          La misma lógica que web/src/core/, módulo a módulo: modelo, importadores, análisis, diseño,
-                 validación, compatibilidad, OpenAPI, generadores, exportación y proyectos
-  ui/            La ventana (PySide6): paneles de modelos, endpoints y proyecto, barra de proyecto, textos y tema
-  workspace.py   Lectura de la entrada, como web/src/app/workspace.ts
-  examples.py    Los ejemplos incluidos, los mismos que web/src/examples/
+  ui/            La ventana (PySide6): presentación, los tres paneles, textos y tema
+  assets/        El icono, el mismo SVG que web/public/favicon.svg
 packaging/       Spec de PyInstaller, lanzador, prueba de arranque e iconos
-tests/           Casos compartidos (llamadas, salidas, variantes), las combinaciones verificadas y la ventana
+tests/           La ventana
 ```
 
 ## Desarrollador
