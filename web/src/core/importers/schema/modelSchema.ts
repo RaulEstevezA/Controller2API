@@ -66,7 +66,7 @@ export function validateModelSchema(value: unknown): { ok: true; schema: ModelSc
   }
 }
 
-/** A ModelSchema document, the interchange format of Api2Class, Mapper, Model2DB and Controller2Api. */
+/** A ModelSchema document, the interchange format of Api2Class, Mapper, Model2DB and Controller2API. */
 export const modelSchemaParser: InputParser = {
   id: 'modelschema',
   kind: 'schema',

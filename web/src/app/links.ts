@@ -2,8 +2,8 @@
  * Addresses the interface links to: the repository, the list of tools and the desktop releases.
  */
 
-/** Source code of Controller2Api. */
-export const SOURCE_URL = 'https://github.com/RaulEstevezA/Controller2Api'
+/** Source code of Controller2API. */
+export const SOURCE_URL = 'https://github.com/RaulEstevezA/Controller2API'
 
 /** List of every tool on the website. */
 export const TOOLS_URL = 'https://raulesteveza.github.io/tools/'

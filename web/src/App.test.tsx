@@ -28,7 +28,7 @@ function renderApp() {
 describe('App', () => {
   it('presents the tool with its name as the main heading', () => {
     renderApp()
-    expect(screen.getByRole('heading', { level: 1, name: 'Controller2Api' })).toBeTruthy()
+    expect(screen.getByRole('heading', { level: 1, name: 'Controller2API' })).toBeTruthy()
   })
 
   it('links the name in the header to the website', () => {
@@ -42,7 +42,7 @@ describe('App', () => {
     renderApp()
     const links = screen.getByRole('region', { name: 'Downloads and links' })
     expect(within(links).getByRole('link', { name: 'Source code' }).getAttribute('href')).toBe(
-      'https://github.com/RaulEstevezA/Controller2Api',
+      'https://github.com/RaulEstevezA/Controller2API',
     )
     expect(within(links).getByRole('link', { name: 'All tools' }).getAttribute('href')).toBe('https://raulesteveza.github.io/tools/')
   })

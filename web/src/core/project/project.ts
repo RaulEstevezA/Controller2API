@@ -1,5 +1,5 @@
 /**
- * Controller2Api project files: the input as written, the reviewed design and the project settings, so the
+ * Controller2API project files: the input as written, the reviewed design and the project settings, so the
  * review can continue later or on another computer. A file is untrusted input: it is validated piece by
  * piece, and a damaged decision or endpoint is dropped (the proposal fills it again) instead of trusted.
  */
@@ -18,7 +18,7 @@ export interface ProjectInput {
   fileName?: string
 }
 
-export interface Controller2ApiProject {
+export interface Controller2APIProject {
   format: typeof PROJECT_FORMAT
   version: typeof PROJECT_VERSION
   /** ISO date of the save, for display */
@@ -30,14 +30,14 @@ export interface Controller2ApiProject {
 
 export type ProjectError = 'notJson' | 'notProject' | 'newerVersion' | 'noInput'
 
-export type ReadProject = { ok: true; project: Controller2ApiProject } | { ok: false; error: ProjectError }
+export type ReadProject = { ok: true; project: Controller2APIProject } | { ok: false; error: ProjectError }
 
 export function createProject(
   input: ProjectInput,
   design: ApiDesign | null,
   settings: ProjectSettings,
   now = new Date(),
-): Controller2ApiProject {
+): Controller2APIProject {
   return {
     format: PROJECT_FORMAT,
     version: PROJECT_VERSION,
