@@ -1,4 +1,4 @@
-"""Controller2Api project files: the input as written, the reviewed design and the project settings, so the review
+"""Controller2API project files: the input as written, the reviewed design and the project settings, so the review
 can continue later or on another computer. A file is untrusted input: it is validated piece by piece, and a
 damaged decision or endpoint is dropped (the proposal fills it again) instead of trusted. Mirrors
 web/src/core/project/project.ts.

@@ -1,4 +1,4 @@
-"""Endpoints pane: the API Controller2Api proposes for the models, to review and change. It lists what waits for the
+"""Endpoints pane: the API Controller2API proposes for the models, to review and change. It lists what waits for the
 user and the problems that leave an endpoint out of the code, with undo, redo and reset. Mirrors
 web/src/components/endpoints/ (EndpointsPane, ResourceCard, FieldTable and EndpointList).
 
@@ -108,7 +108,7 @@ class EndpointsPane(Pane):
     # Actions
 
     def _reset(self) -> None:
-        if QMessageBox.question(self, "Controller2Api", self._i18n.t.confirm_reset) == QMessageBox.StandardButton.Yes:
+        if QMessageBox.question(self, "Controller2API", self._i18n.t.confirm_reset) == QMessageBox.StandardButton.Yes:
             self._session.reset_design()
 
     def _decide(self, ref: dict, value=None, accept: bool = False) -> None:

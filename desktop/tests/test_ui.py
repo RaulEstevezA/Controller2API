@@ -158,7 +158,7 @@ def test_a_file_that_is_not_a_project_is_reported(window, tmp_path):
     target = tmp_path / "other.json"
     target.write_text("[1, 2]", encoding="utf-8")
     window.project_bar.open_project(str(target))
-    assert "not a Controller2Api project" in window.project_bar.message.text()
+    assert "not a Controller2API project" in window.project_bar.message.text()
 
 
 def test_the_work_is_kept_only_when_asked(window):

@@ -58,7 +58,7 @@ class MainWindow(QMainWindow):
         super().__init__()
         self._i18n = i18n
         self.session = session
-        self.setWindowTitle("Controller2Api")
+        self.setWindowTitle("Controller2API")
         self.resize(1440, 920)
 
         central = QWidget()
@@ -72,7 +72,7 @@ class MainWindow(QMainWindow):
         intro_layout.setContentsMargins(28, 16, 28, 16)
         text = QVBoxLayout()
         title_row = QHBoxLayout()
-        title = QLabel("Controller2Api")
+        title = QLabel("Controller2API")
         title.setProperty("role", "title")
         self.privacy_tag = QLabel()
         self.privacy_tag.setProperty("role", "privacyTag")
@@ -146,7 +146,7 @@ class MainWindow(QMainWindow):
 
     def load_example(self, example_id: str) -> None:
         if self.session.has_work():
-            answer = QMessageBox.question(self, "Controller2Api", self._i18n.t.confirm_replace)
+            answer = QMessageBox.question(self, "Controller2API", self._i18n.t.confirm_replace)
             if answer != QMessageBox.StandardButton.Yes:
                 return
         self.session.load_example(example_id)

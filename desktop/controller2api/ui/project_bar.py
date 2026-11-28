@@ -72,7 +72,7 @@ class ProjectBar(QFrame):
             self._session.set_message(t.saved(target))
 
     def _confirm(self, text: str) -> bool:
-        return QMessageBox.question(self, "Controller2Api", text) == QMessageBox.StandardButton.Yes
+        return QMessageBox.question(self, "Controller2API", text) == QMessageBox.StandardButton.Yes
 
     def _clear_saved(self) -> None:
         if self._confirm(self._i18n.t.clear_saved_confirm):

@@ -1,4 +1,4 @@
-"""Creates the Qt application with the Controller2Api theme."""
+"""Creates the Qt application with the Controller2API theme."""
 
 import sys
 from pathlib import Path
@@ -15,7 +15,7 @@ from .theme import STYLESHEET
 
 def create_app(argv: list[str] | None = None) -> tuple[QApplication, MainWindow]:
     app = QApplication.instance() or QApplication(argv if argv is not None else sys.argv)
-    app.setApplicationName("Controller2Api")
+    app.setApplicationName("Controller2API")
     app.setOrganizationName("RaulEstevez")
     # The operating system's interface font, like the web version (system-ui)
     app.setFont(QFontDatabase.systemFont(QFontDatabase.SystemFont.GeneralFont))

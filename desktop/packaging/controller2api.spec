@@ -2,8 +2,8 @@
 #
 #     pyinstaller packaging/controller2api.spec
 #
-# Result in dist/: Controller2Api.app on macOS, a Controller2Api folder with Controller2Api.exe on Windows
-# and with the Controller2Api binary on Linux.
+# Result in dist/: Controller2API.app on macOS, a Controller2API folder with Controller2API.exe on Windows
+# and with the Controller2API binary on Linux.
 
 import re
 import sys
@@ -59,16 +59,16 @@ exe = EXE(
     analysis.scripts,
     [],
     exclude_binaries=True,
-    name="Controller2Api",
+    name="Controller2API",
     console=False,
     icon=icon,
 )
-collected = COLLECT(exe, analysis.binaries, analysis.datas, name="Controller2Api")
+collected = COLLECT(exe, analysis.binaries, analysis.datas, name="Controller2API")
 
 if sys.platform == "darwin":
     app = BUNDLE(
         collected,
-        name="Controller2Api.app",
+        name="Controller2API.app",
         icon=icon,
         bundle_identifier="io.github.raulesteveza.controller2api",
         info_plist={

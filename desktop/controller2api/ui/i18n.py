@@ -257,16 +257,16 @@ def _issues_summary(
 
 
 _PROJECT_ERRORS_EN = {
-    "notJson": "The file is not a Controller2Api project: it is not JSON.",
-    "notProject": "The file is not a Controller2Api project.",
-    "newerVersion": "The project was saved by a newer version of Controller2Api.",
+    "notJson": "The file is not a Controller2API project: it is not JSON.",
+    "notProject": "The file is not a Controller2API project.",
+    "newerVersion": "The project was saved by a newer version of Controller2API.",
     "noInput": "The project holds no models.",
 }
 
 _PROJECT_ERRORS_ES = {
-    "notJson": "El archivo no es un proyecto de Controller2Api: no es JSON.",
-    "notProject": "El archivo no es un proyecto de Controller2Api.",
-    "newerVersion": "El proyecto se guardó con una versión más reciente de Controller2Api.",
+    "notJson": "El archivo no es un proyecto de Controller2API: no es JSON.",
+    "notProject": "El archivo no es un proyecto de Controller2API.",
+    "newerVersion": "El proyecto se guardó con una versión más reciente de Controller2API.",
     "noInput": "El proyecto no contiene modelos.",
 }
 
@@ -309,7 +309,7 @@ EN = SimpleNamespace(
     language_label="Language",
     processed_locally="Processed locally",
     tagline="Turn data models into the code of a REST API you can run",
-    intro_description="Paste or open your models. Controller2Api proposes the endpoints of the API, explains each proposal "
+    intro_description="Paste or open your models. Controller2API proposes the endpoints of the API, explains each proposal "
     "and lets you change them. Choose the framework and save a project ready to run, with its tests and OpenAPI "
     "contract.",
     developed_by="Developed by",
@@ -474,7 +474,7 @@ EN = SimpleNamespace(
     # Projects
     open_project="Open project",
     save_project="Save project",
-    project_files="Controller2Api projects",
+    project_files="Controller2API projects",
     remember="Remember on this computer",
     remember_hint="Keeps your models, decisions and settings on this computer only, so you can continue another day. "
     "Nothing is sent anywhere.",
@@ -490,7 +490,7 @@ ES = SimpleNamespace(
     language_label="Idioma",
     processed_locally="Procesado en local",
     tagline="Convierte modelos de datos en el código de una API REST que puedes ejecutar",
-    intro_description="Pega o abre tus modelos. Controller2Api propone los endpoints de la API, explica cada propuesta y te "
+    intro_description="Pega o abre tus modelos. Controller2API propone los endpoints de la API, explica cada propuesta y te "
     "deja cambiarlos. Elige el framework y guarda un proyecto listo para ejecutar, con sus pruebas y su contrato "
     "OpenAPI.",
     developed_by="Desarrollado por",
@@ -654,7 +654,7 @@ ES = SimpleNamespace(
     todo_count=lambda count: f"{_es_number(count)} {_plural(count, 'marca', 'marcas')} TODO para ti",
     open_project="Abrir proyecto",
     save_project="Guardar proyecto",
-    project_files="Proyectos de Controller2Api",
+    project_files="Proyectos de Controller2API",
     remember="Recordar en este equipo",
     remember_hint="Guarda tus modelos, decisiones y ajustes solo en este equipo, para seguir otro día. No se envía "
     "nada a ningún sitio.",

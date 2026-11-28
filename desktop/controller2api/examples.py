@@ -1,4 +1,4 @@
-"""Built-in examples: invented models that show what Controller2Api reads and proposes. The same as
+"""Built-in examples: invented models that show what Controller2API reads and proposes. The same as
 web/src/examples/index.ts: shared/test-cases/outputs/ checks that both versions write the same projects for them."""
 
 STORE = """\

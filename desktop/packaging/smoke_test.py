@@ -1,4 +1,4 @@
-"""Checks that the packaged app works: run as `Controller2Api --smoke-test`.
+"""Checks that the packaged app works: run as `Controller2API --smoke-test`.
 
 PyInstaller only bundles what it sees imported, so a module loaded in an unusual way can be missing from the
 executable even though every test passes. This opens the window, loads every example, reads a YAML document,
