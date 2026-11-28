@@ -6,7 +6,11 @@
  */
 
 import type { WorkspacePart } from '../app/workspaceParts.ts'
+import type { Confidence } from '../core/analysis/confidence.ts'
+import type { OperationKind, Reason } from '../core/analysis/operations.ts'
 import type { ReadErrorCode } from '../core/code/reader.ts'
+import type { AccessGroup, EndpointAccess } from '../core/design/design.ts'
+import type { Problem } from '../core/design/validate.ts'
 import type { LanguageId } from '../core/surface/types.ts'
 import type { ExampleId } from '../examples/index.ts'
 
@@ -78,6 +82,112 @@ const en = {
     unterminatedComment: 'A comment is not closed.',
     unknownLanguage: 'The language of the code is not recognized: choose it.',
   } satisfies Record<ReadErrorCode | 'unknownLanguage', string>,
+  status: {
+    exact: 'Exact',
+    probable: 'Likely',
+    review: 'Review',
+    conflict: 'Conflict',
+    none: 'No match',
+    manual: 'Edited',
+  } satisfies Record<Confidence | 'manual', string>,
+  kinds: {
+    create: 'create',
+    get: 'get by key',
+    list: 'list',
+    update: 'update',
+    delete: 'delete',
+    find: 'find by field',
+    listByParent: 'list by parent',
+    link: 'link',
+    unlink: 'unlink',
+    custom: 'action of its own',
+  } satisfies Record<OperationKind, string>,
+  reason: (reason: Reason): string => {
+    switch (reason.code) {
+      case 'framework':
+        return `Inherited from ${reason.base}.`
+      case 'verb':
+        return `Its name starts with “${reason.verb}”.`
+      case 'signature':
+        return 'Its parameters and result fit.'
+      case 'noTypes':
+        return 'The code gives no types to check it: confirm it.'
+      case 'signatureMismatch':
+        return `Its result does not fit: one of ${reason.expected.join(', ')} was expected.`
+      case 'field':
+        return `Looks rows up by “${reason.field}”.`
+      case 'missingField':
+        return `The resource has no field “${reason.field}”.`
+      case 'noVerb':
+        return 'No verb recognized: it becomes an action of its own, to confirm.'
+      case 'duplicate':
+        return `Also gets by key: ${reason.others.join(', ')}. Choose one.`
+      case 'contract':
+        return "CRUD2Controller's controller-contract says so."
+    }
+  },
+  undo: 'Undo',
+  redo: 'Redo',
+  undoShortcut: 'Undo (Ctrl/Cmd+Z)',
+  redoShortcut: 'Redo (Ctrl/Cmd+Shift+Z)',
+  reset: 'Reset',
+  confirm: 'Confirm',
+  endpointsWaiting: 'The proposed endpoints will appear here when the controllers can be read.',
+  pendingSummary: (count: number) => `${en$(count)} ${plural(count, 'proposal', 'proposals')} to review`,
+  errorsSummary: (count: number) =>
+    `${en$(count)} ${plural(count, 'endpoint is', 'endpoints are')} left out: ${plural(count, 'it has an error', 'they have errors')}`,
+  warningsSummary: (count: number) => `${en$(count)} ${plural(count, 'warning', 'warnings')}, security included`,
+  confirmAccessOf: (controller: string) => `${controller}: what the API may do`,
+  basePath: 'Path',
+  basePathOf: (controller: string) => `Path of the routes of ${controller}`,
+  declaredByController: 'declared in the controller',
+  declared: 'Declared',
+  exposed: 'Exposed',
+  accessOf: (resource: string) => `What the API may do with ${resource}`,
+  accessReview:
+    'Review what the API may do with this data: nothing of it is exposed until you confirm it. Everything the controller offers is recommended; untick what clients must not do.',
+  groups: { read: 'Read', create: 'Create', update: 'Change', delete: 'Delete' } satisfies Record<AccessGroup, string>,
+  notRecommended: 'changed',
+  accessConfirmed: 'Confirmed',
+  reviewAgain: 'Review again',
+  confirmAccess: 'Confirm',
+  endpointsOf: (controller: string) => `Endpoints of ${controller}`,
+  includeEndpoint: (name: string) => `Include the endpoint of “${name}”`,
+  methodOf: (name: string) => `Verb of “${name}”`,
+  pathOf: (name: string) => `Path of “${name}”`,
+  kindOf: (name: string) => `What “${name}” does`,
+  accessOfEndpoint: (name: string) => `Who may call “${name}”`,
+  rolesOf: (name: string) => `Roles that may call “${name}”, separated by commas`,
+  accesses: {
+    default: 'Project setting',
+    public: 'Anyone',
+    authenticated: 'Authenticated',
+    roles: 'Some roles',
+  } satisfies Record<EndpointAccess, string>,
+  problem: (problem: Problem): string => {
+    const at = problem.endpoint ?? problem.controller
+    const p = problem.params ?? {}
+    switch (problem.code) {
+      case 'duplicateRoute':
+        return `${at}: ${p.route} is also the route of ${p.other}.`
+      case 'unknownPathParameter':
+        return `${at}: the path names {${p.name}}, which the method does not take.`
+      case 'missingPathParameter':
+        return `${at}: the path lacks {${p.name}}.`
+      case 'invalidPath':
+        return `${at}: “${p.path}” is not a path: it starts with / and has no spaces.`
+      case 'bodyWithoutPayload':
+        return `${at}: a ${p.method} with a body; many clients and proxies drop it.`
+      case 'unusualVerb':
+        return `${at}: the controller declares ${p.method}, which is unusual for a ${p.kind}.`
+      case 'nothingExposed':
+        return `${at}: confirmed, but none of its endpoints is exposed.`
+      case 'ownership':
+        return `${at}: security — whether the object of a request belongs to the caller depends on your business; the code leaves a TODO where to check it.`
+      case 'publicWrite':
+        return `${at}: security — anyone may call it, and it changes data.`
+    }
+  },
   linksLabel: 'Downloads and links',
   downloadDesktop: 'Download for desktop',
   downloadFor: (platform: string) => `Download for ${platform}`,
@@ -94,9 +204,8 @@ const en = {
   hasError: 'Something cannot be read',
   workspaceParts: { controllers: 'Controllers', endpoints: 'Endpoints', project: 'Project' } satisfies Record<WorkspacePart, string>,
   emptyParts: {
-    endpoints: 'Designing the endpoints of each controller is being built.',
-    project: 'The files of the HTTP layer will be shown here.',
-  } satisfies Record<Exclude<WorkspacePart, 'controllers'>, string>,
+    project: 'Writing the HTTP layer is being built.',
+  } satisfies Record<Extract<WorkspacePart, 'project'>, string>,
 }
 
 export type Messages = typeof en
@@ -155,6 +264,112 @@ const es: Messages = {
     unterminatedComment: 'Un comentario no está cerrado.',
     unknownLanguage: 'No se reconoce el lenguaje del código: elígelo.',
   },
+  status: {
+    exact: 'Exacta',
+    probable: 'Probable',
+    review: 'Revisar',
+    conflict: 'Conflicto',
+    none: 'Sin coincidencia',
+    manual: 'Editada',
+  },
+  kinds: {
+    create: 'crear',
+    get: 'leer por clave',
+    list: 'listar',
+    update: 'cambiar',
+    delete: 'borrar',
+    find: 'buscar por campo',
+    listByParent: 'listar por padre',
+    link: 'enlazar',
+    unlink: 'desenlazar',
+    custom: 'acción propia',
+  },
+  reason: (reason: Reason): string => {
+    switch (reason.code) {
+      case 'framework':
+        return `Heredada de ${reason.base}.`
+      case 'verb':
+        return `Su nombre empieza por «${reason.verb}».`
+      case 'signature':
+        return 'Sus parámetros y su resultado encajan.'
+      case 'noTypes':
+        return 'El código no da tipos para comprobarla: confírmala.'
+      case 'signatureMismatch':
+        return `Su resultado no encaja: se esperaba uno de ${reason.expected.join(', ')}.`
+      case 'field':
+        return `Busca filas por «${reason.field}».`
+      case 'missingField':
+        return `El recurso no tiene el campo «${reason.field}».`
+      case 'noVerb':
+        return 'No se reconoce ningún verbo: pasa a ser una acción propia, que hay que confirmar.'
+      case 'duplicate':
+        return `También lee por clave: ${reason.others.join(', ')}. Elige una.`
+      case 'contract':
+        return 'Lo dice el controller-contract de CRUD2Controller.'
+    }
+  },
+  undo: 'Deshacer',
+  redo: 'Rehacer',
+  undoShortcut: 'Deshacer (Ctrl/Cmd+Z)',
+  redoShortcut: 'Rehacer (Ctrl/Cmd+Shift+Z)',
+  reset: 'Restablecer',
+  confirm: 'Confirmar',
+  endpointsWaiting: 'Los endpoints propuestos aparecerán aquí cuando los controladores se puedan leer.',
+  pendingSummary: (count: number) => `${es$(count)} ${plural(count, 'propuesta', 'propuestas')} para revisar`,
+  errorsSummary: (count: number) =>
+    `${es$(count)} ${plural(count, 'endpoint queda fuera: tiene un error', 'endpoints quedan fuera: tienen errores')}`,
+  warningsSummary: (count: number) => `${es$(count)} ${plural(count, 'aviso', 'avisos')}, también de seguridad`,
+  confirmAccessOf: (controller: string) => `${controller}: qué puede hacer la API`,
+  basePath: 'Ruta',
+  basePathOf: (controller: string) => `Ruta de las rutas de ${controller}`,
+  declaredByController: 'declarada en el controlador',
+  declared: 'Declarada',
+  exposed: 'Expuesto',
+  accessOf: (resource: string) => `Qué puede hacer la API con ${resource}`,
+  accessReview:
+    'Revisa qué puede hacer la API con estos datos: no se expone nada hasta que lo confirmes. Se recomienda todo lo que ofrece el controlador; desmarca lo que los clientes no deban hacer.',
+  groups: { read: 'Leer', create: 'Crear', update: 'Cambiar', delete: 'Borrar' },
+  notRecommended: 'cambiado',
+  accessConfirmed: 'Confirmado',
+  reviewAgain: 'Revisar de nuevo',
+  confirmAccess: 'Confirmar',
+  endpointsOf: (controller: string) => `Endpoints de ${controller}`,
+  includeEndpoint: (name: string) => `Incluir el endpoint de «${name}»`,
+  methodOf: (name: string) => `Verbo de «${name}»`,
+  pathOf: (name: string) => `Ruta de «${name}»`,
+  kindOf: (name: string) => `Qué hace «${name}»`,
+  accessOfEndpoint: (name: string) => `Quién puede llamar a «${name}»`,
+  rolesOf: (name: string) => `Roles que pueden llamar a «${name}», separados por comas`,
+  accesses: {
+    default: 'Ajuste del proyecto',
+    public: 'Cualquiera',
+    authenticated: 'Autenticado',
+    roles: 'Algunos roles',
+  },
+  problem: (problem: Problem): string => {
+    const at = problem.endpoint ?? problem.controller
+    const p = problem.params ?? {}
+    switch (problem.code) {
+      case 'duplicateRoute':
+        return `${at}: ${p.route} es también la ruta de ${p.other}.`
+      case 'unknownPathParameter':
+        return `${at}: la ruta nombra {${p.name}}, que el método no recibe.`
+      case 'missingPathParameter':
+        return `${at}: a la ruta le falta {${p.name}}.`
+      case 'invalidPath':
+        return `${at}: «${p.path}» no es una ruta: empieza por / y no lleva espacios.`
+      case 'bodyWithoutPayload':
+        return `${at}: un ${p.method} con cuerpo; muchos clientes y proxies lo descartan.`
+      case 'unusualVerb':
+        return `${at}: el controlador declara ${p.method}, poco habitual para «${p.kind}».`
+      case 'nothingExposed':
+        return `${at}: confirmado, pero no expone ningún endpoint.`
+      case 'ownership':
+        return `${at}: seguridad — si el objeto de una petición es de quien llama depende de tu negocio; el código deja un TODO donde comprobarlo.`
+      case 'publicWrite':
+        return `${at}: seguridad — cualquiera puede llamarlo, y cambia datos.`
+    }
+  },
   linksLabel: 'Descargas y enlaces',
   downloadDesktop: 'Descargar para escritorio',
   downloadFor: (platform) => `Descargar para ${platform}`,
@@ -171,8 +386,7 @@ const es: Messages = {
   hasError: 'Hay algo que no se puede leer',
   workspaceParts: { controllers: 'Controladores', endpoints: 'Endpoints', project: 'Proyecto' },
   emptyParts: {
-    endpoints: 'El diseño de los endpoints de cada controlador está en construcción.',
-    project: 'Aquí se mostrarán los archivos de la capa HTTP.',
+    project: 'La escritura de la capa HTTP está en construcción.',
   },
 }
 

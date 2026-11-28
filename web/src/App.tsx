@@ -2,13 +2,17 @@
  * Root component of the web version: the single screen of the tool, framed by the header and the footer
  * shared with the website and the other tools. Inside `main`: the presentation, the workspace and the links.
  *
- * The Endpoints and Project panes wait for the stages that fill them: designing the endpoints and writing the
- * HTTP layer (local-data ROADMAP, phases 3 and 4).
+ * The Project pane waits for the stage that fills it: writing the HTTP layer (local-data ROADMAP, phase 4).
  */
 import { useDeferredValue, useMemo, useState } from 'react'
-import { EMPTY_INPUT, readControllers, type ControllerInput } from './app/controllerInput.ts'
+import { designInputOf, EMPTY_INPUT, readControllers, type ControllerInput } from './app/controllerInput.ts'
 import { Pane } from './components/common/Pane.tsx'
 import { ControllersPane } from './components/controllers/ControllersPane.tsx'
+import { EndpointsPane } from './components/endpoints/EndpointsPane.tsx'
+import { buildDesign, editEndpoint, editResource, NO_EDITS, type DesignEdits } from './core/design/design.ts'
+import { checkDesign } from './core/design/validate.ts'
+import { useHistory } from './hooks/useHistory.ts'
+import { useUndoShortcuts } from './hooks/useUndoShortcuts.ts'
 import { AppFooter } from './components/layout/AppFooter.tsx'
 import { AppHeader } from './components/layout/AppHeader.tsx'
 import { IntroPanel } from './components/layout/IntroPanel.tsx'
@@ -25,16 +29,31 @@ export default function App() {
   // Reading waits a frame so typing in a large text stays fluid
   const deferred = useDeferredValue(input)
   const read = useMemo(() => readControllers(deferred), [deferred])
+  // The user's edits of the design, with undo and redo; the design is the proposal with them applied
+  const edits = useHistory<DesignEdits>(NO_EDITS)
+  useUndoShortcuts(edits)
+  const design = useMemo(() => {
+    const input = designInputOf(read)
+    return input ? buildDesign(input, edits.present) : null
+  }, [read, edits.present])
+  const problems = useMemo(() => (design ? checkDesign(design) : []), [design])
+  const errors = problems.filter((problem) => problem.severity === 'error').length
 
-  /** A new input; emptying the code forgets who handed it over. */
+  /** A new input; emptying the code starts over, as the edits belonged to the old code, and forgets who handed it over. */
   function changeInput(next: ControllerInput) {
-    setInput(next.text.trim() === '' ? { ...next, receivedFrom: undefined } : next)
+    if (next.text.trim() === '') {
+      edits.reset(NO_EDITS)
+      setInput({ ...next, receivedFrom: undefined })
+      return
+    }
+    setInput(next)
   }
 
   function loadExample(id: ExampleId) {
     const example = exampleOf(id)
     // Replacing the user's own code needs their consent (personal_web_style components/modals.md)
     if (input.text.trim() !== '' && input.text !== example.text && !window.confirm(t.confirmReplace)) return
+    edits.reset(NO_EDITS)
     setInput({ text: example.text, language: example.language, contract: example.contract ?? '' })
   }
 
@@ -44,14 +63,20 @@ export default function App() {
       <main className="app__main">
         <IntroPanel onExample={loadExample} />
         <Workspace
-          counts={{ endpoints: read.state === 'read' ? (read.analysis?.pending ?? 0) : 0 }}
+          counts={{ endpoints: (design?.pending ?? 0) + errors }}
           errors={{ controllers: read.state === 'read' && !read.result.ok }}
           panes={{
             controllers: <ControllersPane input={input} read={read} onChange={changeInput} />,
             endpoints: (
-              <Pane title={t.workspaceParts.endpoints}>
-                <p className="pane-empty">{t.emptyParts.endpoints}</p>
-              </Pane>
+              <EndpointsPane
+                design={design}
+                problems={problems}
+                edited={edits.present !== NO_EDITS}
+                history={edits}
+                onEditEndpoint={(id, change) => edits.push(editEndpoint(edits.present, id, change))}
+                onEditResource={(controller, change) => edits.push(editResource(edits.present, controller, change))}
+                onReset={() => edits.push(NO_EDITS)}
+              />
             ),
             project: (
               <Pane title={t.workspaceParts.project}>

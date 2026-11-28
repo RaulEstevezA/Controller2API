@@ -56,6 +56,18 @@ describe('App', () => {
     expect(await screen.findByText('TypeScript · 1 controller, 3 other types · 1 with HTTP of its own')).not.toBeNull()
   })
 
+  it('proposes the endpoints, exposes them only once the access is confirmed, and undoes it', async () => {
+    renderApp()
+    fireEvent.click(screen.getByRole('button', { name: 'Online shop (Java)' }))
+    const card = await screen.findByRole('region', { name: 'ProductController' })
+    expect(card.querySelectorAll('li').length).toBe(6)
+    expect(screen.queryAllByText('Exposed')).toEqual([])
+    fireEvent.click(screen.getAllByRole('button', { name: 'Confirm' })[0])
+    expect(screen.getAllByText('Exposed').length).toBe(5)
+    fireEvent.click(screen.getByRole('button', { name: 'Undo' }))
+    expect(screen.queryAllByText('Exposed')).toEqual([])
+  })
+
   it('shows the three parts of the workspace', () => {
     renderApp()
     for (const name of ['Controllers', 'Endpoints', 'Project']) expect(screen.getByRole('region', { name })).not.toBeNull()
