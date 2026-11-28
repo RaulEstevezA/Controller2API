@@ -1,5 +1,5 @@
 /* Workspace layout. Each pane has a fixed height so its own body scrolls, never the page.
-   Desktop: models and endpoints side by side (endpoints wider), the project under them at full width.
+   Desktop: the controllers and their endpoints side by side (endpoints wider), the project under them at full width.
    Below 1100px: one part at a time, chosen with the tabs, which are hidden on wider screens. */
 
 .workspace {
@@ -99,12 +99,12 @@
     height: max(440px, calc(100dvh - 140px));
   }
 
-  .workspace[data-part='models'] > .workspace__top,
+  .workspace[data-part='controllers'] > .workspace__top,
   .workspace[data-part='endpoints'] > .workspace__top {
     display: grid;
   }
 
-  .workspace[data-part='models'] > .workspace__top > :nth-child(2),
+  .workspace[data-part='controllers'] > .workspace__top > :nth-child(2),
   .workspace[data-part='endpoints'] > .workspace__top > :nth-child(1) {
     display: none;
   }

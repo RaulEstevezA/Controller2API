@@ -1,5 +1,5 @@
 /**
- * Workspace: the models and their endpoints side by side, and the generated project under them, at full
+ * Workspace: the controllers and their endpoints side by side, and the generated project under them, at full
  * width. Below 1100px one part at a time, chosen with tabs (personal_web_style RESPONSIVE_GUIDE.md).
  * It only arranges the panes; each pane is built by the caller.
  */
@@ -19,8 +19,8 @@ export interface WorkspaceProps {
   part?: WorkspacePart
 }
 
-/** Models → Endpoints → Project, with the tabs that show one part at a time on narrow screens. */
-export function Workspace({ panes, counts = {}, errors = {}, part: requested = 'models' }: WorkspaceProps) {
+/** Controllers → Endpoints → Project, with the tabs that show one part at a time on narrow screens. */
+export function Workspace({ panes, counts = {}, errors = {}, part: requested = 'controllers' }: WorkspaceProps) {
   const { t } = useI18n()
   const [state, setState] = useState({ requested, part: requested })
   // A new requested part (an example loaded, a project opened) moves the tabs to it
@@ -62,7 +62,7 @@ export function Workspace({ panes, counts = {}, errors = {}, part: requested = '
       </div>
       <div className="workspace" data-part={part}>
         <div className="workspace__top">
-          {panes.models}
+          {panes.controllers}
           {panes.endpoints}
         </div>
         <div className="workspace__project">{panes.project}</div>

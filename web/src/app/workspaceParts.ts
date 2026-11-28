@@ -1,9 +1,9 @@
 /**
- * Parts of the workspace, in the order of the flow: models, then their endpoints, then the project.
+ * Parts of the workspace, in the order of the flow: the controllers that are read, the endpoints designed on
+ * them, then the generated project.
  */
 
 /** The three parts, in order; below 1100px each one is a tab. */
-export const WORKSPACE_PARTS = ['models', 'endpoints', 'project'] as const
+export const WORKSPACE_PARTS = ['controllers', 'endpoints', 'project'] as const
 
-/** One part of the workspace. */
 export type WorkspacePart = (typeof WORKSPACE_PARTS)[number]
