@@ -1,5 +1,5 @@
-# Checks the web version (types, lint, format, tests and build) and the desktop version (lint,
-# format and tests, the window included, without opening it).
+# Checks the web version (dependency audit, types, lint, format, tests and build) and the desktop
+# version (dependency audit, lint, format and tests, the window included, without opening it).
 #
 # Runs on every push to main and pull request that changes either version or the cases they
 # share, and by hand (Actions → CI → Run workflow). release-desktop.yml checks the desktop
@@ -42,10 +42,12 @@ jobs:
           cache-dependency-path: web/package-lock.json
 
       - run: npm ci
+      # Known vulnerabilities in the dependencies fail the check
+      - run: npm audit --audit-level=high
       - run: npm run typecheck
       - run: npm run lint
       - run: npm run format:check
-      # Includes the outputs and variants shared with the desktop version (shared/test-cases/)
+      # Includes the cases shared with the desktop version (shared/test-cases/), when there are any
       - run: npm test
       - run: npm run build
 
@@ -68,7 +70,9 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y libegl1 libgl1 libxkbcommon0 libfontconfig1 libdbus-1-3
 
-      - run: pip install ".[dev]"
+      - run: pip install ".[dev]" pip-audit
+      # Known vulnerabilities in the dependencies of the app fail the check
+      - run: pip-audit .
       - run: ruff check .
       - run: ruff format --check .
       # The same cases of shared/test-cases/ as the web version, and the window without opening it
