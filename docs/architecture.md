@@ -1,6 +1,6 @@
 # Architecture
 
-Controller2Api turns data models into the code of a REST API. Everything runs locally, in the browser or in the desktop version; there is no backend. The user's code is read by hand-written parsers and is never executed, and every proposal comes from explicit, deterministic rules that can be explained.
+Controller2API turns data models into the code of a REST API. Everything runs locally, in the browser or in the desktop version; there is no backend. The user's code is read by hand-written parsers and is never executed, and every proposal comes from explicit, deterministic rules that can be explained.
 
 ```text
 Input text ──► Importer ──► Model ──► Analysis ──► Proposal ──► API design ──► Generator ──► files ──► Export
@@ -26,7 +26,7 @@ Every stage has a language-neutral input and output. A new input format, framewo
 ## Folders
 
 ```text
-.github/workflows/          CI and publication to raulesteveza.github.io/tools/Controller2Api/
+.github/workflows/          CI and publication to raulesteveza.github.io/tools/Controller2API/
 docs/                       Project documentation (architecture, decisions, formats, how to add a generator)
 web/                        The web application (React + TypeScript + Vite)
 ├── public/                 Static files served as they are (favicon)
@@ -53,7 +53,7 @@ web/                        The web application (React + TypeScript + Vite)
     │   │   └── frameworks/ One generator per framework (fastapi/, djangoRest/, express/,
     │   │                   nestjs/, springBoot/), each with its architectures and persistence
     │   ├── export/         ZIP writer and file downloads as plain data
-    │   ├── project/        Controller2Api project files: versioned format, save and open
+    │   ├── project/        Controller2API project files: versioned format, save and open
     │   └── interop/        Models received from Mapper, Model2DB and other tools
     ├── app/                Interface logic without React: workspace state, history, pending decisions
     ├── hooks/              React state on top of app/ (undo/redo, preferences, startup, handoff)
@@ -111,7 +111,7 @@ The page follows the tool layout of personal_web_style (`layouts/tool-page.md`) 
 
 ```text
 Header          Raúl Estévez                                                  EN  ES
-Presentation    icon  Controller2Api  [Processed locally] · subtitle · description · privacy
+Presentation    icon  Controller2API  [Processed locally] · subtitle · description · privacy
 Project bar     Save · Open · Remember in this browser
 Workspace       ┌ Models ─────────────┐ ┌ Endpoints ───────────────────────────┐
                 │ input, detected     │ │ resources and endpoints, editable,   │

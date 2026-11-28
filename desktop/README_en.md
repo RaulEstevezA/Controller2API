@@ -1,6 +1,6 @@
-# Controller2Api · Desktop
+# Controller2API · Desktop
 
-Desktop version of Controller2Api: Python + PySide6.
+Desktop version of Controller2API: Python + PySide6.
 
 It does the same as the web version, on your computer and without a browser: it passes the same test cases from [`shared/test-cases/`](../shared/README.md), proposes the same endpoints and writes exactly the same project files for every framework and option.
 
@@ -10,20 +10,20 @@ What the tool does and its philosophy are in the [main README](../README_en.md).
 
 | System | File |
 |---|---|
-| macOS (Apple Silicon) | [Controller2Api-macOS.dmg](https://github.com/RaulEstevezA/Controller2Api/releases/latest/download/Controller2Api-macOS.dmg) |
-| Windows (x64) | [Controller2Api-Windows.zip](https://github.com/RaulEstevezA/Controller2Api/releases/latest/download/Controller2Api-Windows.zip) |
-| Windows (ARM64) | [Controller2Api-Windows-ARM64.zip](https://github.com/RaulEstevezA/Controller2Api/releases/latest/download/Controller2Api-Windows-ARM64.zip) |
-| Linux (x64) | [Controller2Api-Linux.tar.gz](https://github.com/RaulEstevezA/Controller2Api/releases/latest/download/Controller2Api-Linux.tar.gz) |
-| Linux (ARM64, Ubuntu 24.04 or newer) | [Controller2Api-Linux-ARM64.tar.gz](https://github.com/RaulEstevezA/Controller2Api/releases/latest/download/Controller2Api-Linux-ARM64.tar.gz) |
+| macOS (Apple Silicon) | [Controller2API-macOS.dmg](https://github.com/RaulEstevezA/Controller2API/releases/latest/download/Controller2API-macOS.dmg) |
+| Windows (x64) | [Controller2API-Windows.zip](https://github.com/RaulEstevezA/Controller2API/releases/latest/download/Controller2API-Windows.zip) |
+| Windows (ARM64) | [Controller2API-Windows-ARM64.zip](https://github.com/RaulEstevezA/Controller2API/releases/latest/download/Controller2API-Windows-ARM64.zip) |
+| Linux (x64) | [Controller2API-Linux.tar.gz](https://github.com/RaulEstevezA/Controller2API/releases/latest/download/Controller2API-Linux.tar.gz) |
+| Linux (ARM64, Ubuntu 24.04 or newer) | [Controller2API-Linux-ARM64.tar.gz](https://github.com/RaulEstevezA/Controller2API/releases/latest/download/Controller2API-Linux-ARM64.tar.gz) |
 
-Every version is in [Releases](https://github.com/RaulEstevezA/Controller2Api/releases). The links work once the first version is released.
+Every version is in [Releases](https://github.com/RaulEstevezA/Controller2API/releases). The links work once the first version is released.
 
 > [!NOTE]
 > The packaged app has been built and checked on **macOS** (Apple Silicon). The Windows and Linux builds are compiled by GitHub Actions and pass the tests and an automatic start-up check, but nobody has used them on a real computer yet. If you find a problem, write to [contact.raulesteveza@gmail.com](mailto:contact.raulesteveza@gmail.com).
 
-- **macOS:** open the `.dmg` and drag Controller2Api to Applications.
-- **Windows:** unzip the `.zip` and run `Controller2Api.exe` inside the `Controller2Api` folder.
-- **Linux:** extract with `tar -xzf Controller2Api-Linux.tar.gz` (or `Controller2Api-Linux-ARM64.tar.gz`) and run `Controller2Api/Controller2Api`. Some distributions need `libxcb-cursor0`. The ARM64 version needs a 2024 or newer distribution (glibc 2.39, like Ubuntu 24.04).
+- **macOS:** open the `.dmg` and drag Controller2API to Applications.
+- **Windows:** unzip the `.zip` and run `Controller2API.exe` inside the `Controller2API` folder.
+- **Linux:** extract with `tar -xzf Controller2API-Linux.tar.gz` (or `Controller2API-Linux-ARM64.tar.gz`) and run `Controller2API/Controller2API`. Some distributions need `libxcb-cursor0`. The ARM64 version needs a 2024 or newer distribution (glibc 2.39, like Ubuntu 24.04).
 
 ### Opening it the first time
 
@@ -60,10 +60,10 @@ python -m controller2api                 # run the application
 ```bash
 pip install -e ".[build]"
 pyinstaller packaging/controller2api.spec
-dist/Controller2Api.app/Contents/MacOS/Controller2Api --smoke-test   # macOS; dist/Controller2Api/Controller2Api elsewhere
+dist/Controller2API.app/Contents/MacOS/Controller2API --smoke-test   # macOS; dist/Controller2API/Controller2API elsewhere
 ```
 
-The result is in `dist/`: `Controller2Api.app` on macOS and a `Controller2Api` folder with the executable on Windows and Linux. PyInstaller does not cross-compile: each system is built on its own operating system. `--smoke-test` opens the window, loads every example, writes the project of every framework, reads a YAML document and saves a `.zip` and a project, to check that nothing was left out of the package.
+The result is in `dist/`: `Controller2API.app` on macOS and a `Controller2API` folder with the executable on Windows and Linux. PyInstaller does not cross-compile: each system is built on its own operating system. `--smoke-test` opens the window, loads every example, writes the project of every framework, reads a YAML document and saves a `.zip` and a project, to check that nothing was left out of the package.
 
 ## Structure
 
