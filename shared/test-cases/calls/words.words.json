@@ -1,0 +1,90 @@
+[
+ {
+  "args": [
+   "findByEmail"
+  ],
+  "result": [
+   "find",
+   "by",
+   "email"
+  ]
+ },
+ {
+  "args": [
+   "find_by_email"
+  ],
+  "result": [
+   "find",
+   "by",
+   "email"
+  ]
+ },
+ {
+  "args": [
+   "FindByEmailAsync"
+  ],
+  "result": [
+   "find",
+   "by",
+   "email",
+   "async"
+  ]
+ },
+ {
+  "args": [
+   "FIND_BY_EMAIL"
+  ],
+  "result": [
+   "find",
+   "by",
+   "email"
+  ]
+ },
+ {
+  "args": [
+   "IProductService"
+  ],
+  "result": [
+   "product",
+   "service"
+  ]
+ },
+ {
+  "args": [
+   "$uow"
+  ],
+  "result": [
+   "uow"
+  ]
+ },
+ {
+  "args": [
+   "HTTPRequestLog"
+  ],
+  "result": [
+   "http",
+   "request",
+   "log"
+  ]
+ },
+ {
+  "args": [
+   "order-lines"
+  ],
+  "result": [
+   "order",
+   "lines"
+  ]
+ },
+ {
+  "args": [
+   "getURLForID"
+  ],
+  "result": [
+   "get",
+   "url",
+   "for",
+   "id"
+  ]
+ }
+]

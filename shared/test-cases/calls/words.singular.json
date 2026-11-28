@@ -1,0 +1,44 @@
+[
+ {
+  "args": [
+   "categories"
+  ],
+  "result": "category"
+ },
+ {
+  "args": [
+   "addresses"
+  ],
+  "result": "address"
+ },
+ {
+  "args": [
+   "items"
+  ],
+  "result": "item"
+ },
+ {
+  "args": [
+   "status"
+  ],
+  "result": "status"
+ },
+ {
+  "args": [
+   "news"
+  ],
+  "result": "new"
+ },
+ {
+  "args": [
+   "boxes"
+  ],
+  "result": "box"
+ },
+ {
+  "args": [
+   "analysis"
+  ],
+  "result": "analysis"
+ }
+]

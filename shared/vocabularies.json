@@ -1,0 +1,121 @@
+{
+ "python": {
+  "language": "python",
+  "generics": "[]",
+  "roleAnnotations": {},
+  "frameworkInterfaces": [
+   {
+    "name": "APIView",
+    "role": "controller",
+    "typeParameters": [],
+    "extends": [],
+    "operations": []
+   },
+   {
+    "name": "GenericAPIView",
+    "role": "controller",
+    "typeParameters": [],
+    "extends": [],
+    "operations": []
+   },
+   {
+    "name": "ViewSet",
+    "role": "controller",
+    "typeParameters": [],
+    "extends": [],
+    "operations": []
+   },
+   {
+    "name": "GenericViewSet",
+    "role": "controller",
+    "typeParameters": [],
+    "extends": [],
+    "operations": []
+   },
+   {
+    "name": "ModelViewSet",
+    "role": "controller",
+    "typeParameters": [],
+    "extends": [],
+    "operations": []
+   },
+   {
+    "name": "ReadOnlyModelViewSet",
+    "role": "controller",
+    "typeParameters": [],
+    "extends": [],
+    "operations": []
+   },
+   {
+    "name": "View",
+    "role": "controller",
+    "typeParameters": [],
+    "extends": [],
+    "operations": []
+   }
+  ]
+ },
+ "typescript": {
+  "language": "typescript",
+  "generics": "<>",
+  "roleAnnotations": {
+   "Controller": "controller"
+  },
+  "frameworkInterfaces": []
+ },
+ "java": {
+  "language": "java",
+  "generics": "<>",
+  "roleAnnotations": {
+   "RestController": "controller",
+   "Controller": "controller"
+  },
+  "frameworkInterfaces": []
+ },
+ "csharp": {
+  "language": "csharp",
+  "generics": "<>",
+  "roleAnnotations": {
+   "ApiController": "controller"
+  },
+  "frameworkInterfaces": [
+   {
+    "name": "ControllerBase",
+    "role": "controller",
+    "typeParameters": [],
+    "extends": [],
+    "operations": []
+   },
+   {
+    "name": "Controller",
+    "role": "controller",
+    "typeParameters": [],
+    "extends": [],
+    "operations": []
+   }
+  ]
+ },
+ "php": {
+  "language": "php",
+  "generics": "<>",
+  "roleAnnotations": {
+   "AsController": "controller"
+  },
+  "frameworkInterfaces": [
+   {
+    "name": "Controller",
+    "role": "controller",
+    "typeParameters": [],
+    "extends": [],
+    "operations": []
+   },
+   {
+    "name": "AbstractController",
+    "role": "controller",
+    "typeParameters": [],
+    "extends": [],
+    "operations": []
+   }
+  ]
+ }
+}

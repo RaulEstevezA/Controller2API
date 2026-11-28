@@ -1,0 +1,161 @@
+[
+ {
+  "args": [
+   {
+    "name": "Optional",
+    "args": [
+     {
+      "name": "Product",
+      "args": []
+     }
+    ]
+   }
+  ],
+  "result": {
+   "shape": "optional",
+   "item": {
+    "name": "Product",
+    "args": []
+   }
+  }
+ },
+ {
+  "args": [
+   {
+    "name": "Promise",
+    "args": [
+     {
+      "name": "|",
+      "args": [
+       {
+        "name": "Task",
+        "args": []
+       },
+       {
+        "name": "null",
+        "args": []
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "result": {
+   "shape": "optional",
+   "item": {
+    "name": "Task",
+    "args": []
+   }
+  }
+ },
+ {
+  "args": [
+   {
+    "name": "Task",
+    "args": []
+   }
+  ],
+  "result": {
+   "shape": "none",
+   "item": null
+  }
+ },
+ {
+  "args": [
+   {
+    "name": "Page",
+    "args": [
+     {
+      "name": "Product",
+      "args": []
+     }
+    ]
+   }
+  ],
+  "result": {
+   "shape": "page",
+   "item": {
+    "name": "Product",
+    "args": []
+   }
+  }
+ },
+ {
+  "args": [
+   {
+    "name": "List",
+    "args": [
+     {
+      "name": "Product",
+      "args": []
+     }
+    ]
+   }
+  ],
+  "result": {
+   "shape": "many",
+   "item": {
+    "name": "Product",
+    "args": []
+   }
+  }
+ },
+ {
+  "args": [
+   {
+    "name": "void",
+    "args": []
+   }
+  ],
+  "result": {
+   "shape": "none",
+   "item": null
+  }
+ },
+ {
+  "args": [
+   null
+  ],
+  "result": {
+   "shape": "one",
+   "item": null
+  }
+ },
+ {
+  "args": [
+   {
+    "name": "Product",
+    "args": [],
+    "nullable": true
+   }
+  ],
+  "result": {
+   "shape": "optional",
+   "item": {
+    "name": "Product",
+    "args": [],
+    "nullable": false
+   }
+  }
+ },
+ {
+  "args": [
+   {
+    "name": "Mono",
+    "args": [
+     {
+      "name": "Product",
+      "args": []
+     }
+    ]
+   }
+  ],
+  "result": {
+   "shape": "one",
+   "item": {
+    "name": "Product",
+    "args": []
+   }
+  }
+ }
+]
