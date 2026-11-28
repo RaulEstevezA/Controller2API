@@ -9,6 +9,7 @@ from PySide6.QtWidgets import QApplication
 
 from .i18n import I18n
 from .main_window import MainWindow
+from .session import Session
 from .theme import STYLESHEET
 
 
@@ -23,7 +24,7 @@ def create_app(argv: list[str] | None = None) -> tuple[QApplication, MainWindow]
     app.setWindowIcon(QIcon(str(Path(__file__).resolve().parent.parent / "assets" / "icon.svg")))
     settings = QSettings()
     i18n = I18n(settings)
-    window = MainWindow(i18n)
+    window = MainWindow(i18n, Session(settings))
     return app, window
 
 

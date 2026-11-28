@@ -1,8 +1,8 @@
 """Checks that the packaged app works: run as `Controller2API --smoke-test`.
 
 PyInstaller only bundles what it sees imported, and data files only when the spec lists them, so the executable can
-miss something even though every test passes. This opens the window and shows it in both languages, then exits
-with 0. Each later stage adds its own check here (reading controllers, writing the HTTP layer, saving the .zip).
+miss something even though every test passes. This opens the window, shows it in both languages and loads every
+example (which reads the examples and the vocabularies of the languages from their JSON files), then exits with 0.
 """
 
 import sys
@@ -11,9 +11,17 @@ from PySide6.QtCore import QEvent, QTimer
 
 
 def check(window) -> None:
+    from controller2api.examples import EXAMPLES
+
     for language in ("en", "es"):
         window._i18n.set_language(language)
         assert all(pane.title.text() for pane in window.panes.values()), language
+    for example in EXAMPLES:
+        window.session.load_example(example["id"])
+        read = window.session.read
+        assert read["state"] == "read" and read["result"]["ok"] and read["result"]["surface"]["components"], example[
+            "id"
+        ]
 
 
 def main() -> None:

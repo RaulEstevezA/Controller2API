@@ -1,0 +1,74 @@
+"""The input of the workspace, without Qt: the controllers' code, its language and CRUD2Controller's
+controller-contract; and what is read from them: the surface, its analysis, the contract applied and the HTTP each
+controller already declares (web: app/controllerInput.ts)."""
+
+from __future__ import annotations
+
+from .core.analysis.analyze import analyze_surface
+from .core.analysis.http import http_of
+from .core.importers.code.registry import detect_language_id, read_surface
+from .core.importers.contract.controller_contract import apply_controller_contract, read_controller_contract
+
+EMPTY_INPUT = {"text": "", "language": "auto", "contract": ""}
+
+
+def _read_contract(text: str, language: str | None) -> dict:
+    if text.strip() == "" or not language:
+        return {"state": "empty"}
+    read = read_controller_contract(text, language)
+    return {"state": "read", "contract": read["contract"]} if read["ok"] else {"state": "error", "error": read}
+
+
+def read_controllers(input_: dict) -> dict:
+    """Reads the input. An empty text is not an error: it waits for the user."""
+    text = input_["text"]
+    if text.strip() == "":
+        return {"state": "empty"}
+    language = detect_language_id(text) if input_["language"] == "auto" else input_["language"]
+    result = read_surface([{"text": text}], language) if language else read_surface([{"text": text}])
+    analyzed = analyze_surface(result["surface"]) if result["ok"] else None
+    # The contract, when given, says what each operation it lists is: the code says the rest
+    contract = _read_contract(input_.get("contract") or "", result["surface"]["language"] if result["ok"] else None)
+    applied = (
+        apply_controller_contract(analyzed, contract["contract"]) if analyzed and contract["state"] == "read" else None
+    )
+    analysis = applied["analysis"] if applied else analyzed
+    http = (
+        {
+            component["name"]: http_of(component, result["surface"]["language"])
+            for component in result["surface"]["components"]
+        }
+        if result["ok"]
+        else {}
+    )
+    if contract["state"] == "read":
+        contract_state = {
+            "state": "read",
+            "matched": applied["matched"] if applied else 0,
+            "contract": contract["contract"],
+        }
+    else:
+        contract_state = contract
+    return {
+        "state": "read",
+        "language": language,
+        "result": result,
+        "analysis": analysis,
+        "http": http,
+        "contract": contract_state,
+    }
+
+
+def language_of_name(name: str) -> str | None:
+    """The language a file is written in, by its extension; None when its name does not say."""
+    extension = name.rsplit(".", 1)[-1].lower() if "." in name else ""
+    return {
+        "py": "python",
+        "pyi": "python",
+        "ts": "typescript",
+        "mts": "typescript",
+        "cts": "typescript",
+        "java": "java",
+        "cs": "csharp",
+        "php": "php",
+    }.get(extension)

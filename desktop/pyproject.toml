@@ -24,7 +24,8 @@ controller2api = "controller2api.__main__:main"
 include = ["controller2api*"]
 
 [tool.setuptools.package-data]
-controller2api = ["assets/*"]
+# The icons, the examples and what each language says about controllers (JSON files written by the web version)
+controller2api = ["assets/*", "examples.json", "core/surface/vocabularies.json"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

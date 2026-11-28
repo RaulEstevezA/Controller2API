@@ -20,3 +20,24 @@ def test_changes_the_language_and_remembers_it(window):
     assert window.panes["controllers"].title.text() == "Controladores"
     assert window.tagline.text() == ES.tagline
     assert window._i18n._settings.value("language") == "es"
+
+
+def test_loads_an_example_and_says_what_was_read(window):
+    pane = window.controllers_pane
+    assert pane.status.text() == "Paste or open your controllers to start."
+    window.load_example("shop")
+    assert pane.status.text() == "Java · 1 controller, 3 other types"
+    pane.section_tabs.setCurrentIndex(1)
+    assert pane.status.text() == "6 operations of the code made sure by the contract"
+
+
+def test_says_when_a_controller_already_has_http(window):
+    window.load_example("tasks")
+    assert window.controllers_pane.status.text() == "TypeScript · 1 controller, 3 other types · 1 with HTTP of its own"
+
+
+def test_reads_what_is_typed(window):
+    window.controllers_pane.set_text(
+        "package app;\n\npublic class OrderController { public Order get(Long id) { return null; } }"
+    )
+    assert window.session.read["result"]["surface"]["components"][0]["name"] == "OrderController"

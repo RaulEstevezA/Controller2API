@@ -44,7 +44,12 @@ UNUSED_QT = re.compile(r"Qt6?(Qml|Quick|VirtualKeyboard|Pdf)|virtualkeyboard|qpd
 analysis = Analysis(
     [str(HERE / "launcher.py")],
     pathex=[str(ROOT)],
-    datas=[(str(ROOT / "controller2api" / "assets"), "controller2api/assets")],
+    # The icons, the examples and what each language says about controllers (read from JSON files next to the code)
+    datas=[
+        (str(ROOT / "controller2api" / "assets"), "controller2api/assets"),
+        (str(ROOT / "controller2api" / "examples.json"), "controller2api"),
+        (str(ROOT / "controller2api" / "core" / "surface" / "vocabularies.json"), "controller2api/core/surface"),
+    ],
     # The window icon is an SVG: Qt loads it through the QtSvg image plugin
     hiddenimports=["PySide6.QtSvg"],
     excludes=EXCLUDED,

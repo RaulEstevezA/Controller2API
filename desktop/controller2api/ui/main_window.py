@@ -2,8 +2,8 @@
 side, the project pane under them at full width, and the credit. Unlike the web version, it has no links: the app
 works on its own, without going online. Mirrors web/src/App.tsx and components/layout/.
 
-The panes wait for the stages that fill them: reading the controllers, designing the endpoints and writing the
-HTTP layer (local-data ROADMAP, phases 2 to 4)."""
+The Endpoints and Project panes wait for the stages that fill them: designing the endpoints and writing the HTTP
+layer (local-data ROADMAP, phases 3 and 4)."""
 
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (
@@ -12,14 +12,18 @@ from PySide6.QtWidgets import (
     QHBoxLayout,
     QLabel,
     QMainWindow,
+    QMessageBox,
     QPushButton,
     QSplitter,
     QVBoxLayout,
     QWidget,
 )
 
+from ..examples import EXAMPLES, example_of
+from .controllers_pane import ControllersPane
 from .i18n import MESSAGES, I18n
 from .pane import Pane
+from .session import Session
 from .theme import ACCENT
 
 PORTFOLIO_URL = "https://raulesteveza.github.io/"
@@ -69,14 +73,16 @@ class EmptyPane(Pane):
         self.body.addWidget(self.message, 1)
 
     def retranslate(self, t) -> None:
+        """The pane's texts in the current language."""
         self.title.setText(t.workspace_parts[self.part])
         self.message.setText(t.empty_parts[self.part])
 
 
 class MainWindow(QMainWindow):
-    def __init__(self, i18n: I18n):
+    def __init__(self, i18n: I18n, session: Session):
         super().__init__()
         self._i18n = i18n
+        self.session = session
         self.setWindowTitle("Controller2API")
         self.resize(1440, 920)
 
@@ -111,11 +117,28 @@ class MainWindow(QMainWindow):
         # The language switcher sits in the card's top right corner: there is no header line
         side = QVBoxLayout()
         side.addWidget(LanguageSwitcher(i18n), 0, Qt.AlignmentFlag.AlignRight)
-        side.addStretch()
+        self.examples_label = QLabel()
+        self.examples_label.setProperty("role", "fieldLabel")
+        side.addWidget(self.examples_label)
+        examples = QHBoxLayout()
+        self._example_buttons = {}
+        for example in EXAMPLES:
+            button = QPushButton()
+            button.setProperty("small", True)
+            button.clicked.connect(lambda _=False, example_id=example["id"]: self.load_example(example_id))
+            examples.addWidget(button)
+            self._example_buttons[example["id"]] = button
+        examples.addStretch()
+        side.addLayout(examples)
         intro_layout.addLayout(side, 1)
         page.addWidget(intro)
 
-        self.panes = {part: EmptyPane(part) for part in WORKSPACE_PARTS}
+        self.controllers_pane = ControllersPane(i18n, session)
+        self.panes = {
+            "controllers": self.controllers_pane,
+            "endpoints": EmptyPane("endpoints"),
+            "project": EmptyPane("project"),
+        }
         top = QSplitter(Qt.Orientation.Horizontal)
         top.addWidget(self.panes["controllers"])
         top.addWidget(self.panes["endpoints"])
@@ -141,12 +164,26 @@ class MainWindow(QMainWindow):
         i18n.changed.connect(self._retranslate)
         self._retranslate()
 
+    def load_example(self, example_id: str) -> None:
+        """Replacing the user's own code needs their consent (personal_web_style components/modals.md)."""
+        example = example_of(example_id)
+        if self.session.has_work() and self.session.input["text"] != example["text"]:
+            answer = QMessageBox.question(self, "Controller2API", self._i18n.t.confirm_replace)
+            if answer != QMessageBox.StandardButton.Yes:
+                return
+        self.session.load_example(example_id)
+
     def _retranslate(self) -> None:
         t = self._i18n.t
         self.privacy_tag.setText(t.processed_locally)
         self.tagline.setText(t.tagline)
         self.description.setText(t.intro_description)
+        self.examples_label.setText(t.examples_label)
+        for example_id, button in self._example_buttons.items():
+            button.setText(t.examples[example_id])
+            button.setToolTip(t.example_descriptions[example_id])
         for pane in self.panes.values():
-            pane.retranslate(t)
+            if isinstance(pane, EmptyPane):
+                pane.retranslate(t)
         link = f'<a href="{PORTFOLIO_URL}" style="color: {ACCENT}; text-decoration: none;">Raúl Estévez</a>'
         self.credit.setText(f"{t.developed_by} {link}")
