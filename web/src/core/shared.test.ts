@@ -8,9 +8,11 @@
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { readControllers } from '../app/controllerInput.ts'
+import { designInputOf, readControllers, type ControllerInput } from '../app/controllerInput.ts'
+import { buildDesign, type DesignEdits } from './design/design.ts'
+import { checkDesign } from './design/validate.ts'
 import { resultShape } from './analysis/shape.ts'
-import { singular, words } from './analysis/words.ts'
+import { plural, singular, words } from './analysis/words.ts'
 import { EXAMPLES } from '../examples/index.ts'
 import { detectLanguage, LANGUAGES, readSurface } from './importers/code/registry.ts'
 
@@ -21,6 +23,14 @@ const UPDATE = process.env.UPDATE_SHARED === '1'
 // oxlint-disable-next-line no-explicit-any
 type AnyFunction = (...args: any[]) => unknown
 
+/** From the input of the Controllers pane and the user's edits to the design and its problems, as both versions run it. */
+function designOf(input: ControllerInput, edits: DesignEdits) {
+  const designInput = designInputOf(readControllers(input))
+  if (!designInput) return { design: null, problems: [] }
+  const design = buildDesign(designInput, edits)
+  return { design, problems: checkDesign(design) }
+}
+
 /** Every function with shared cases, by `<module>.<function>`. */
 const SHARED_FUNCTIONS: Record<string, AnyFunction> = {
   'words.words': words,
@@ -29,6 +39,8 @@ const SHARED_FUNCTIONS: Record<string, AnyFunction> = {
   'registry.detectLanguage': (text: string) => detectLanguage(text)?.id ?? null,
   'registry.readSurface': readSurface,
   'input.readControllers': readControllers,
+  'design.designOf': designOf,
+  'words.plural': plural,
 }
 
 /** What JSON keeps of a value: the files hold JSON, so `undefined` keys disappear as they do there. */

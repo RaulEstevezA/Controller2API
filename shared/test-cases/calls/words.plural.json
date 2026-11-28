@@ -1,0 +1,56 @@
+[
+ {
+  "args": [
+   "product"
+  ],
+  "result": "products"
+ },
+ {
+  "args": [
+   "category"
+  ],
+  "result": "categories"
+ },
+ {
+  "args": [
+   "address"
+  ],
+  "result": "addresses"
+ },
+ {
+  "args": [
+   "box"
+  ],
+  "result": "boxes"
+ },
+ {
+  "args": [
+   "person"
+  ],
+  "result": "people"
+ },
+ {
+  "args": [
+   "status"
+  ],
+  "result": "status"
+ },
+ {
+  "args": [
+   "day"
+  ],
+  "result": "days"
+ },
+ {
+  "args": [
+   "match"
+  ],
+  "result": "matches"
+ },
+ {
+  "args": [
+   "child"
+  ],
+  "result": "children"
+ }
+]

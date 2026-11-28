@@ -1,0 +1,2672 @@
+[
+ {
+  "args": [
+   {
+    "text": "package com.example.shop.controller;\n\nimport java.math.BigDecimal;\nimport java.util.List;\n\n// The DTOs of the shop's service (com.example.shop)\npublic record ProductCreate(String sku, String name, BigDecimal price, Long categoryId) {}\n\npublic record ProductRead(Long id, String sku, String name, BigDecimal price) {}\n\n/** No row has the key a controller was given. */\npublic class NotFoundException extends RuntimeException {\n    private final String resource;\n    private final Object key;\n\n    public NotFoundException(String resource, Object key) {\n        super(\"No \" + resource + \" has the key \" + key);\n        this.resource = resource;\n        this.key = key;\n    }\n\n    /** The kind of row that was looked for. */\n    public String getResource() {\n        return resource;\n    }\n\n    /** The key it was looked for by. */\n    public Object getKey() {\n        return key;\n    }\n}\n\n/**\n * Entry point of the operations on Product: takes what the caller gives, calls ProductService and returns its result.\n * It has nothing of HTTP: the endpoints go on top of it.\n */\npublic class ProductController {\n    private final ProductService productService;\n\n    public ProductController(ProductService productService) {\n        this.productService = productService;\n    }\n\n    /** Creates a product. Calls ProductService.createProduct. */\n    public ProductRead create(ProductCreate input) {\n        return productService.createProduct(input);\n    }\n\n    /** The product with this key. Calls ProductService.getProduct. */\n    public ProductRead get(Long id) {\n        return productService.getProduct(id);\n    }\n\n    /** The products with this category id. Calls ProductService.listProductsByCategoryId. */\n    public List<ProductRead> listByCategoryId(Long categoryId) {\n        return productService.listProductsByCategoryId(categoryId);\n    }\n\n    /** Changes a product. Calls ProductService.updatePrice. */\n    public ProductRead update(Long id, BigDecimal price) {\n        return productService.updatePrice(id, price);\n    }\n\n    /** Deletes a product. Calls ProductService.deleteProduct. */\n    public void delete(Long id) {\n        productService.deleteProduct(id);\n    }\n\n    /** An operation of its own of the product. Calls ProductService.archiveProduct. */\n    public void archiveProduct(Long id) {\n        productService.archiveProduct(id);\n    }\n}\n",
+    "language": "auto",
+    "contract": "{\n  \"format\": \"controller-contract\",\n  \"version\": 1,\n  \"stack\": {\n    \"language\": \"java\",\n    \"container\": \"none\",\n    \"execution\": \"sync\"\n  },\n  \"paging\": \"none\",\n  \"types\": [\n    {\n      \"name\": \"ProductCreate\",\n      \"origin\": \"crud\",\n      \"fields\": [\n        {\n          \"name\": \"sku\",\n          \"type\": \"String\",\n          \"kind\": \"string\",\n          \"optional\": false\n        },\n        {\n          \"name\": \"name\",\n          \"type\": \"String\",\n          \"kind\": \"string\",\n          \"optional\": false\n        },\n        {\n          \"name\": \"price\",\n          \"type\": \"BigDecimal\",\n          \"kind\": \"decimal\",\n          \"optional\": false\n        },\n        {\n          \"name\": \"categoryId\",\n          \"type\": \"Long\",\n          \"kind\": \"integer\",\n          \"optional\": false\n        }\n      ]\n    },\n    {\n      \"name\": \"ProductRead\",\n      \"origin\": \"crud\",\n      \"fields\": [\n        {\n          \"name\": \"id\",\n          \"type\": \"Long\",\n          \"kind\": \"integer\",\n          \"optional\": false\n        },\n        {\n          \"name\": \"sku\",\n          \"type\": \"String\",\n          \"kind\": \"string\",\n          \"optional\": false\n        },\n        {\n          \"name\": \"name\",\n          \"type\": \"String\",\n          \"kind\": \"string\",\n          \"optional\": false\n        },\n        {\n          \"name\": \"price\",\n          \"type\": \"BigDecimal\",\n          \"kind\": \"decimal\",\n          \"optional\": false\n        }\n      ]\n    }\n  ],\n  \"errors\": [\n    {\n      \"kind\": \"notFound\",\n      \"name\": \"NotFoundException\",\n      \"module\": \"com.example.shop.controller\"\n    },\n    {\n      \"kind\": \"notFound\",\n      \"name\": \"ProductNotFoundException\",\n      \"module\": \"\"\n    }\n  ],\n  \"controllers\": [\n    {\n      \"name\": \"ProductController\",\n      \"module\": \"com.example.shop.controller\",\n      \"calls\": \"ProductService\",\n      \"resource\": \"Product\",\n      \"key\": {\n        \"fields\": [\n          \"id\"\n        ],\n        \"type\": \"Long\"\n      },\n      \"operations\": [\n        {\n          \"name\": \"create\",\n          \"kind\": \"create\",\n          \"calls\": \"createProduct\",\n          \"async\": false,\n          \"parameters\": [\n            {\n              \"name\": \"input\",\n              \"role\": \"body\",\n              \"type\": \"ProductCreate\",\n              \"kind\": \"object\",\n              \"optional\": false\n            }\n          ],\n          \"returns\": {\n            \"type\": \"ProductRead\",\n            \"shape\": \"one\"\n          },\n          \"errors\": [],\n          \"todo\": false\n        },\n        {\n          \"name\": \"get\",\n          \"kind\": \"get\",\n          \"calls\": \"getProduct\",\n          \"async\": false,\n          \"parameters\": [\n            {\n              \"name\": \"id\",\n              \"role\": \"key\",\n              \"type\": \"Long\",\n              \"kind\": \"integer\",\n              \"optional\": false\n            }\n          ],\n          \"returns\": {\n            \"type\": \"ProductRead\",\n            \"shape\": \"one\"\n          },\n          \"errors\": [\n            \"notFound\"\n          ],\n          \"todo\": false\n        },\n        {\n          \"name\": \"listByCategoryId\",\n          \"kind\": \"listByParent\",\n          \"calls\": \"listProductsByCategoryId\",\n          \"async\": false,\n          \"parameters\": [\n            {\n              \"name\": \"categoryId\",\n              \"role\": \"filter\",\n              \"type\": \"Long\",\n              \"kind\": \"integer\",\n              \"optional\": false,\n              \"field\": \"categoryId\"\n            }\n          ],\n          \"returns\": {\n            \"type\": \"ProductRead\",\n            \"shape\": \"many\"\n          },\n          \"errors\": [],\n          \"todo\": false\n        },\n        {\n          \"name\": \"update\",\n          \"kind\": \"update\",\n          \"calls\": \"updatePrice\",\n          \"async\": false,\n          \"parameters\": [\n            {\n              \"name\": \"id\",\n              \"role\": \"key\",\n              \"type\": \"Long\",\n              \"kind\": \"integer\",\n              \"optional\": false\n            },\n            {\n              \"name\": \"price\",\n              \"role\": \"other\",\n              \"type\": \"BigDecimal\",\n              \"kind\": \"decimal\",\n              \"optional\": false\n            }\n          ],\n          \"returns\": {\n            \"type\": \"ProductRead\",\n            \"shape\": \"one\"\n          },\n          \"errors\": [],\n          \"todo\": false\n        },\n        {\n          \"name\": \"delete\",\n          \"kind\": \"delete\",\n          \"calls\": \"deleteProduct\",\n          \"async\": false,\n          \"parameters\": [\n            {\n              \"name\": \"id\",\n              \"role\": \"key\",\n              \"type\": \"Long\",\n              \"kind\": \"integer\",\n              \"optional\": false\n            }\n          ],\n          \"returns\": {\n            \"type\": null,\n            \"shape\": \"none\"\n          },\n          \"errors\": [],\n          \"todo\": false\n        },\n        {\n          \"name\": \"archiveProduct\",\n          \"kind\": \"custom\",\n          \"calls\": \"archiveProduct\",\n          \"async\": false,\n          \"parameters\": [\n            {\n              \"name\": \"id\",\n              \"role\": \"other\",\n              \"type\": \"Long\",\n              \"kind\": \"integer\",\n              \"optional\": false\n            }\n          ],\n          \"returns\": {\n            \"type\": null,\n            \"shape\": \"none\"\n          },\n          \"errors\": [],\n          \"todo\": false\n        }\n      ]\n    }\n  ]\n}\n"
+   },
+   {
+    "resources": {},
+    "endpoints": {}
+   }
+  ],
+  "result": {
+   "design": {
+    "resources": [
+     {
+      "controller": "ProductController",
+      "resource": "Product",
+      "base": "/products",
+      "baseDeclared": false,
+      "access": {
+       "available": [
+        "read",
+        "create",
+        "update",
+        "delete"
+       ],
+       "recommended": {
+        "read": true,
+        "create": true,
+        "update": true,
+        "delete": true
+       },
+       "allowed": {
+        "read": true,
+        "create": true,
+        "update": true,
+        "delete": true
+       },
+       "confirmed": false
+      },
+      "endpoints": [
+       {
+        "id": "ProductController.create",
+        "operation": "create",
+        "kind": "create",
+        "group": "create",
+        "confidence": "exact",
+        "reasons": [
+         {
+          "code": "contract"
+         }
+        ],
+        "pending": false,
+        "included": true,
+        "exposed": false,
+        "method": "POST",
+        "path": "/products",
+        "status": 201,
+        "name": "createProduct",
+        "summary": "Create a product",
+        "access": "default",
+        "roles": [],
+        "parameters": [
+         {
+          "name": "input",
+          "in": "body",
+          "type": "ProductCreate",
+          "optional": false
+         }
+        ],
+        "body": "ProductCreate",
+        "response": {
+         "type": "ProductRead",
+         "shape": "one"
+        },
+        "errors": [],
+        "pagination": false,
+        "filters": [],
+        "declared": false,
+        "edited": []
+       },
+       {
+        "id": "ProductController.get",
+        "operation": "get",
+        "kind": "get",
+        "group": "read",
+        "confidence": "exact",
+        "reasons": [
+         {
+          "code": "contract"
+         }
+        ],
+        "pending": false,
+        "included": true,
+        "exposed": false,
+        "method": "GET",
+        "path": "/products/{id}",
+        "status": 200,
+        "name": "getProduct",
+        "summary": "Get a product",
+        "access": "default",
+        "roles": [],
+        "parameters": [
+         {
+          "name": "id",
+          "in": "path",
+          "type": "Long",
+          "optional": false
+         }
+        ],
+        "body": null,
+        "response": {
+         "type": "ProductRead",
+         "shape": "one"
+        },
+        "errors": [
+         "notFound"
+        ],
+        "pagination": false,
+        "filters": [],
+        "declared": false,
+        "edited": []
+       },
+       {
+        "id": "ProductController.listByCategoryId",
+        "operation": "listByCategoryId",
+        "kind": "listByParent",
+        "group": "read",
+        "confidence": "exact",
+        "reasons": [
+         {
+          "code": "contract"
+         }
+        ],
+        "pending": false,
+        "included": true,
+        "exposed": false,
+        "method": "GET",
+        "path": "/categories/{categoryId}/products",
+        "status": 200,
+        "name": "listProductsByCategoryId",
+        "summary": "List products by category id",
+        "access": "default",
+        "roles": [],
+        "parameters": [
+         {
+          "name": "categoryId",
+          "in": "path",
+          "type": "Long",
+          "optional": false,
+          "field": "categoryId"
+         }
+        ],
+        "body": null,
+        "response": {
+         "type": "ProductRead",
+         "shape": "many"
+        },
+        "errors": [],
+        "pagination": false,
+        "filters": [
+         "categoryId"
+        ],
+        "declared": false,
+        "edited": []
+       },
+       {
+        "id": "ProductController.update",
+        "operation": "update",
+        "kind": "update",
+        "group": "update",
+        "confidence": "exact",
+        "reasons": [
+         {
+          "code": "contract"
+         }
+        ],
+        "pending": false,
+        "included": true,
+        "exposed": false,
+        "method": "PUT",
+        "path": "/products/{id}",
+        "status": 200,
+        "name": "updateProduct",
+        "summary": "Update a product",
+        "access": "default",
+        "roles": [],
+        "parameters": [
+         {
+          "name": "id",
+          "in": "path",
+          "type": "Long",
+          "optional": false
+         },
+         {
+          "name": "price",
+          "in": "body",
+          "type": "BigDecimal",
+          "optional": false
+         }
+        ],
+        "body": null,
+        "response": {
+         "type": "ProductRead",
+         "shape": "one"
+        },
+        "errors": [
+         "notFound"
+        ],
+        "pagination": false,
+        "filters": [],
+        "declared": false,
+        "edited": []
+       },
+       {
+        "id": "ProductController.delete",
+        "operation": "delete",
+        "kind": "delete",
+        "group": "delete",
+        "confidence": "exact",
+        "reasons": [
+         {
+          "code": "contract"
+         }
+        ],
+        "pending": false,
+        "included": true,
+        "exposed": false,
+        "method": "DELETE",
+        "path": "/products/{id}",
+        "status": 204,
+        "name": "deleteProduct",
+        "summary": "Delete a product",
+        "access": "default",
+        "roles": [],
+        "parameters": [
+         {
+          "name": "id",
+          "in": "path",
+          "type": "Long",
+          "optional": false
+         }
+        ],
+        "body": null,
+        "response": {
+         "type": null,
+         "shape": "none"
+        },
+        "errors": [
+         "notFound"
+        ],
+        "pagination": false,
+        "filters": [],
+        "declared": false,
+        "edited": []
+       },
+       {
+        "id": "ProductController.archiveProduct",
+        "operation": "archiveProduct",
+        "kind": "custom",
+        "group": "custom",
+        "confidence": "exact",
+        "reasons": [
+         {
+          "code": "contract"
+         }
+        ],
+        "pending": true,
+        "included": true,
+        "exposed": false,
+        "method": "POST",
+        "path": "/products/{id}/archive",
+        "status": 204,
+        "name": "archiveProduct",
+        "summary": "Archive product",
+        "access": "default",
+        "roles": [],
+        "parameters": [
+         {
+          "name": "id",
+          "in": "path",
+          "type": "Long",
+          "optional": false
+         }
+        ],
+        "body": null,
+        "response": {
+         "type": null,
+         "shape": "none"
+        },
+        "errors": [
+         "notFound"
+        ],
+        "pagination": false,
+        "filters": [],
+        "declared": false,
+        "edited": []
+       }
+      ]
+     }
+    ],
+    "pending": 2
+   },
+   "problems": []
+  }
+ },
+ {
+  "args": [
+   {
+    "text": "package com.example.shop.controller;\n\nimport java.math.BigDecimal;\nimport java.util.List;\n\n// The DTOs of the shop's service (com.example.shop)\npublic record ProductCreate(String sku, String name, BigDecimal price, Long categoryId) {}\n\npublic record ProductRead(Long id, String sku, String name, BigDecimal price) {}\n\n/** No row has the key a controller was given. */\npublic class NotFoundException extends RuntimeException {\n    private final String resource;\n    private final Object key;\n\n    public NotFoundException(String resource, Object key) {\n        super(\"No \" + resource + \" has the key \" + key);\n        this.resource = resource;\n        this.key = key;\n    }\n\n    /** The kind of row that was looked for. */\n    public String getResource() {\n        return resource;\n    }\n\n    /** The key it was looked for by. */\n    public Object getKey() {\n        return key;\n    }\n}\n\n/**\n * Entry point of the operations on Product: takes what the caller gives, calls ProductService and returns its result.\n * It has nothing of HTTP: the endpoints go on top of it.\n */\npublic class ProductController {\n    private final ProductService productService;\n\n    public ProductController(ProductService productService) {\n        this.productService = productService;\n    }\n\n    /** Creates a product. Calls ProductService.createProduct. */\n    public ProductRead create(ProductCreate input) {\n        return productService.createProduct(input);\n    }\n\n    /** The product with this key. Calls ProductService.getProduct. */\n    public ProductRead get(Long id) {\n        return productService.getProduct(id);\n    }\n\n    /** The products with this category id. Calls ProductService.listProductsByCategoryId. */\n    public List<ProductRead> listByCategoryId(Long categoryId) {\n        return productService.listProductsByCategoryId(categoryId);\n    }\n\n    /** Changes a product. Calls ProductService.updatePrice. */\n    public ProductRead update(Long id, BigDecimal price) {\n        return productService.updatePrice(id, price);\n    }\n\n    /** Deletes a product. Calls ProductService.deleteProduct. */\n    public void delete(Long id) {\n        productService.deleteProduct(id);\n    }\n\n    /** An operation of its own of the product. Calls ProductService.archiveProduct. */\n    public void archiveProduct(Long id) {\n        productService.archiveProduct(id);\n    }\n}\n",
+    "language": "auto",
+    "contract": "{\n  \"format\": \"controller-contract\",\n  \"version\": 1,\n  \"stack\": {\n    \"language\": \"java\",\n    \"container\": \"none\",\n    \"execution\": \"sync\"\n  },\n  \"paging\": \"none\",\n  \"types\": [\n    {\n      \"name\": \"ProductCreate\",\n      \"origin\": \"crud\",\n      \"fields\": [\n        {\n          \"name\": \"sku\",\n          \"type\": \"String\",\n          \"kind\": \"string\",\n          \"optional\": false\n        },\n        {\n          \"name\": \"name\",\n          \"type\": \"String\",\n          \"kind\": \"string\",\n          \"optional\": false\n        },\n        {\n          \"name\": \"price\",\n          \"type\": \"BigDecimal\",\n          \"kind\": \"decimal\",\n          \"optional\": false\n        },\n        {\n          \"name\": \"categoryId\",\n          \"type\": \"Long\",\n          \"kind\": \"integer\",\n          \"optional\": false\n        }\n      ]\n    },\n    {\n      \"name\": \"ProductRead\",\n      \"origin\": \"crud\",\n      \"fields\": [\n        {\n          \"name\": \"id\",\n          \"type\": \"Long\",\n          \"kind\": \"integer\",\n          \"optional\": false\n        },\n        {\n          \"name\": \"sku\",\n          \"type\": \"String\",\n          \"kind\": \"string\",\n          \"optional\": false\n        },\n        {\n          \"name\": \"name\",\n          \"type\": \"String\",\n          \"kind\": \"string\",\n          \"optional\": false\n        },\n        {\n          \"name\": \"price\",\n          \"type\": \"BigDecimal\",\n          \"kind\": \"decimal\",\n          \"optional\": false\n        }\n      ]\n    }\n  ],\n  \"errors\": [\n    {\n      \"kind\": \"notFound\",\n      \"name\": \"NotFoundException\",\n      \"module\": \"com.example.shop.controller\"\n    },\n    {\n      \"kind\": \"notFound\",\n      \"name\": \"ProductNotFoundException\",\n      \"module\": \"\"\n    }\n  ],\n  \"controllers\": [\n    {\n      \"name\": \"ProductController\",\n      \"module\": \"com.example.shop.controller\",\n      \"calls\": \"ProductService\",\n      \"resource\": \"Product\",\n      \"key\": {\n        \"fields\": [\n          \"id\"\n        ],\n        \"type\": \"Long\"\n      },\n      \"operations\": [\n        {\n          \"name\": \"create\",\n          \"kind\": \"create\",\n          \"calls\": \"createProduct\",\n          \"async\": false,\n          \"parameters\": [\n            {\n              \"name\": \"input\",\n              \"role\": \"body\",\n              \"type\": \"ProductCreate\",\n              \"kind\": \"object\",\n              \"optional\": false\n            }\n          ],\n          \"returns\": {\n            \"type\": \"ProductRead\",\n            \"shape\": \"one\"\n          },\n          \"errors\": [],\n          \"todo\": false\n        },\n        {\n          \"name\": \"get\",\n          \"kind\": \"get\",\n          \"calls\": \"getProduct\",\n          \"async\": false,\n          \"parameters\": [\n            {\n              \"name\": \"id\",\n              \"role\": \"key\",\n              \"type\": \"Long\",\n              \"kind\": \"integer\",\n              \"optional\": false\n            }\n          ],\n          \"returns\": {\n            \"type\": \"ProductRead\",\n            \"shape\": \"one\"\n          },\n          \"errors\": [\n            \"notFound\"\n          ],\n          \"todo\": false\n        },\n        {\n          \"name\": \"listByCategoryId\",\n          \"kind\": \"listByParent\",\n          \"calls\": \"listProductsByCategoryId\",\n          \"async\": false,\n          \"parameters\": [\n            {\n              \"name\": \"categoryId\",\n              \"role\": \"filter\",\n              \"type\": \"Long\",\n              \"kind\": \"integer\",\n              \"optional\": false,\n              \"field\": \"categoryId\"\n            }\n          ],\n          \"returns\": {\n            \"type\": \"ProductRead\",\n            \"shape\": \"many\"\n          },\n          \"errors\": [],\n          \"todo\": false\n        },\n        {\n          \"name\": \"update\",\n          \"kind\": \"update\",\n          \"calls\": \"updatePrice\",\n          \"async\": false,\n          \"parameters\": [\n            {\n              \"name\": \"id\",\n              \"role\": \"key\",\n              \"type\": \"Long\",\n              \"kind\": \"integer\",\n              \"optional\": false\n            },\n            {\n              \"name\": \"price\",\n              \"role\": \"other\",\n              \"type\": \"BigDecimal\",\n              \"kind\": \"decimal\",\n              \"optional\": false\n            }\n          ],\n          \"returns\": {\n            \"type\": \"ProductRead\",\n            \"shape\": \"one\"\n          },\n          \"errors\": [],\n          \"todo\": false\n        },\n        {\n          \"name\": \"delete\",\n          \"kind\": \"delete\",\n          \"calls\": \"deleteProduct\",\n          \"async\": false,\n          \"parameters\": [\n            {\n              \"name\": \"id\",\n              \"role\": \"key\",\n              \"type\": \"Long\",\n              \"kind\": \"integer\",\n              \"optional\": false\n            }\n          ],\n          \"returns\": {\n            \"type\": null,\n            \"shape\": \"none\"\n          },\n          \"errors\": [],\n          \"todo\": false\n        },\n        {\n          \"name\": \"archiveProduct\",\n          \"kind\": \"custom\",\n          \"calls\": \"archiveProduct\",\n          \"async\": false,\n          \"parameters\": [\n            {\n              \"name\": \"id\",\n              \"role\": \"other\",\n              \"type\": \"Long\",\n              \"kind\": \"integer\",\n              \"optional\": false\n            }\n          ],\n          \"returns\": {\n            \"type\": null,\n            \"shape\": \"none\"\n          },\n          \"errors\": [],\n          \"todo\": false\n        }\n      ]\n    }\n  ]\n}\n"
+   },
+   {
+    "resources": {
+     "ProductController": {
+      "confirmed": true,
+      "allowed": {
+       "delete": false
+      }
+     }
+    },
+    "endpoints": {
+     "ProductController.archiveProduct": {
+      "kind": "custom"
+     },
+     "ProductController.update": {
+      "method": "PATCH",
+      "access": "roles",
+      "roles": [
+       "admin"
+      ]
+     }
+    }
+   }
+  ],
+  "result": {
+   "design": {
+    "resources": [
+     {
+      "controller": "ProductController",
+      "resource": "Product",
+      "base": "/products",
+      "baseDeclared": false,
+      "access": {
+       "available": [
+        "read",
+        "create",
+        "update",
+        "delete"
+       ],
+       "recommended": {
+        "read": true,
+        "create": true,
+        "update": true,
+        "delete": true
+       },
+       "allowed": {
+        "read": true,
+        "create": true,
+        "update": true,
+        "delete": false
+       },
+       "confirmed": true
+      },
+      "endpoints": [
+       {
+        "id": "ProductController.create",
+        "operation": "create",
+        "kind": "create",
+        "group": "create",
+        "confidence": "exact",
+        "reasons": [
+         {
+          "code": "contract"
+         }
+        ],
+        "pending": false,
+        "included": true,
+        "exposed": true,
+        "method": "POST",
+        "path": "/products",
+        "status": 201,
+        "name": "createProduct",
+        "summary": "Create a product",
+        "access": "default",
+        "roles": [],
+        "parameters": [
+         {
+          "name": "input",
+          "in": "body",
+          "type": "ProductCreate",
+          "optional": false
+         }
+        ],
+        "body": "ProductCreate",
+        "response": {
+         "type": "ProductRead",
+         "shape": "one"
+        },
+        "errors": [],
+        "pagination": false,
+        "filters": [],
+        "declared": false,
+        "edited": []
+       },
+       {
+        "id": "ProductController.get",
+        "operation": "get",
+        "kind": "get",
+        "group": "read",
+        "confidence": "exact",
+        "reasons": [
+         {
+          "code": "contract"
+         }
+        ],
+        "pending": false,
+        "included": true,
+        "exposed": true,
+        "method": "GET",
+        "path": "/products/{id}",
+        "status": 200,
+        "name": "getProduct",
+        "summary": "Get a product",
+        "access": "default",
+        "roles": [],
+        "parameters": [
+         {
+          "name": "id",
+          "in": "path",
+          "type": "Long",
+          "optional": false
+         }
+        ],
+        "body": null,
+        "response": {
+         "type": "ProductRead",
+         "shape": "one"
+        },
+        "errors": [
+         "notFound"
+        ],
+        "pagination": false,
+        "filters": [],
+        "declared": false,
+        "edited": []
+       },
+       {
+        "id": "ProductController.listByCategoryId",
+        "operation": "listByCategoryId",
+        "kind": "listByParent",
+        "group": "read",
+        "confidence": "exact",
+        "reasons": [
+         {
+          "code": "contract"
+         }
+        ],
+        "pending": false,
+        "included": true,
+        "exposed": true,
+        "method": "GET",
+        "path": "/categories/{categoryId}/products",
+        "status": 200,
+        "name": "listProductsByCategoryId",
+        "summary": "List products by category id",
+        "access": "default",
+        "roles": [],
+        "parameters": [
+         {
+          "name": "categoryId",
+          "in": "path",
+          "type": "Long",
+          "optional": false,
+          "field": "categoryId"
+         }
+        ],
+        "body": null,
+        "response": {
+         "type": "ProductRead",
+         "shape": "many"
+        },
+        "errors": [],
+        "pagination": false,
+        "filters": [
+         "categoryId"
+        ],
+        "declared": false,
+        "edited": []
+       },
+       {
+        "id": "ProductController.update",
+        "operation": "update",
+        "kind": "update",
+        "group": "update",
+        "confidence": "exact",
+        "reasons": [
+         {
+          "code": "contract"
+         }
+        ],
+        "pending": false,
+        "included": true,
+        "exposed": true,
+        "method": "PATCH",
+        "path": "/products/{id}",
+        "status": 200,
+        "name": "updateProduct",
+        "summary": "Update a product",
+        "access": "roles",
+        "roles": [
+         "admin"
+        ],
+        "parameters": [
+         {
+          "name": "id",
+          "in": "path",
+          "type": "Long",
+          "optional": false
+         },
+         {
+          "name": "price",
+          "in": "body",
+          "type": "BigDecimal",
+          "optional": false
+         }
+        ],
+        "body": null,
+        "response": {
+         "type": "ProductRead",
+         "shape": "one"
+        },
+        "errors": [
+         "notFound"
+        ],
+        "pagination": false,
+        "filters": [],
+        "declared": false,
+        "edited": [
+         "method",
+         "access",
+         "roles"
+        ]
+       },
+       {
+        "id": "ProductController.delete",
+        "operation": "delete",
+        "kind": "delete",
+        "group": "delete",
+        "confidence": "exact",
+        "reasons": [
+         {
+          "code": "contract"
+         }
+        ],
+        "pending": false,
+        "included": true,
+        "exposed": false,
+        "method": "DELETE",
+        "path": "/products/{id}",
+        "status": 204,
+        "name": "deleteProduct",
+        "summary": "Delete a product",
+        "access": "default",
+        "roles": [],
+        "parameters": [
+         {
+          "name": "id",
+          "in": "path",
+          "type": "Long",
+          "optional": false
+         }
+        ],
+        "body": null,
+        "response": {
+         "type": null,
+         "shape": "none"
+        },
+        "errors": [
+         "notFound"
+        ],
+        "pagination": false,
+        "filters": [],
+        "declared": false,
+        "edited": []
+       },
+       {
+        "id": "ProductController.archiveProduct",
+        "operation": "archiveProduct",
+        "kind": "custom",
+        "group": "custom",
+        "confidence": "exact",
+        "reasons": [
+         {
+          "code": "contract"
+         }
+        ],
+        "pending": false,
+        "included": true,
+        "exposed": true,
+        "method": "POST",
+        "path": "/products/{id}/archive",
+        "status": 204,
+        "name": "archiveProduct",
+        "summary": "Archive product",
+        "access": "default",
+        "roles": [],
+        "parameters": [
+         {
+          "name": "id",
+          "in": "path",
+          "type": "Long",
+          "optional": false
+         }
+        ],
+        "body": null,
+        "response": {
+         "type": null,
+         "shape": "none"
+        },
+        "errors": [
+         "notFound"
+        ],
+        "pagination": false,
+        "filters": [],
+        "declared": false,
+        "edited": [
+         "kind"
+        ]
+       }
+      ]
+     }
+    ],
+    "pending": 0
+   },
+   "problems": [
+    {
+     "severity": "warning",
+     "code": "ownership",
+     "controller": "ProductController"
+    }
+   ]
+  }
+ },
+ {
+  "args": [
+   {
+    "text": "package com.example.shop.controller;\n\nimport java.math.BigDecimal;\nimport java.util.List;\n\n// The DTOs of the shop's service (com.example.shop)\npublic record ProductCreate(String sku, String name, BigDecimal price, Long categoryId) {}\n\npublic record ProductRead(Long id, String sku, String name, BigDecimal price) {}\n\n/** No row has the key a controller was given. */\npublic class NotFoundException extends RuntimeException {\n    private final String resource;\n    private final Object key;\n\n    public NotFoundException(String resource, Object key) {\n        super(\"No \" + resource + \" has the key \" + key);\n        this.resource = resource;\n        this.key = key;\n    }\n\n    /** The kind of row that was looked for. */\n    public String getResource() {\n        return resource;\n    }\n\n    /** The key it was looked for by. */\n    public Object getKey() {\n        return key;\n    }\n}\n\n/**\n * Entry point of the operations on Product: takes what the caller gives, calls ProductService and returns its result.\n * It has nothing of HTTP: the endpoints go on top of it.\n */\npublic class ProductController {\n    private final ProductService productService;\n\n    public ProductController(ProductService productService) {\n        this.productService = productService;\n    }\n\n    /** Creates a product. Calls ProductService.createProduct. */\n    public ProductRead create(ProductCreate input) {\n        return productService.createProduct(input);\n    }\n\n    /** The product with this key. Calls ProductService.getProduct. */\n    public ProductRead get(Long id) {\n        return productService.getProduct(id);\n    }\n\n    /** The products with this category id. Calls ProductService.listProductsByCategoryId. */\n    public List<ProductRead> listByCategoryId(Long categoryId) {\n        return productService.listProductsByCategoryId(categoryId);\n    }\n\n    /** Changes a product. Calls ProductService.updatePrice. */\n    public ProductRead update(Long id, BigDecimal price) {\n        return productService.updatePrice(id, price);\n    }\n\n    /** Deletes a product. Calls ProductService.deleteProduct. */\n    public void delete(Long id) {\n        productService.deleteProduct(id);\n    }\n\n    /** An operation of its own of the product. Calls ProductService.archiveProduct. */\n    public void archiveProduct(Long id) {\n        productService.archiveProduct(id);\n    }\n}\n",
+    "language": "auto",
+    "contract": "{\n  \"format\": \"controller-contract\",\n  \"version\": 1,\n  \"stack\": {\n    \"language\": \"java\",\n    \"container\": \"none\",\n    \"execution\": \"sync\"\n  },\n  \"paging\": \"none\",\n  \"types\": [\n    {\n      \"name\": \"ProductCreate\",\n      \"origin\": \"crud\",\n      \"fields\": [\n        {\n          \"name\": \"sku\",\n          \"type\": \"String\",\n          \"kind\": \"string\",\n          \"optional\": false\n        },\n        {\n          \"name\": \"name\",\n          \"type\": \"String\",\n          \"kind\": \"string\",\n          \"optional\": false\n        },\n        {\n          \"name\": \"price\",\n          \"type\": \"BigDecimal\",\n          \"kind\": \"decimal\",\n          \"optional\": false\n        },\n        {\n          \"name\": \"categoryId\",\n          \"type\": \"Long\",\n          \"kind\": \"integer\",\n          \"optional\": false\n        }\n      ]\n    },\n    {\n      \"name\": \"ProductRead\",\n      \"origin\": \"crud\",\n      \"fields\": [\n        {\n          \"name\": \"id\",\n          \"type\": \"Long\",\n          \"kind\": \"integer\",\n          \"optional\": false\n        },\n        {\n          \"name\": \"sku\",\n          \"type\": \"String\",\n          \"kind\": \"string\",\n          \"optional\": false\n        },\n        {\n          \"name\": \"name\",\n          \"type\": \"String\",\n          \"kind\": \"string\",\n          \"optional\": false\n        },\n        {\n          \"name\": \"price\",\n          \"type\": \"BigDecimal\",\n          \"kind\": \"decimal\",\n          \"optional\": false\n        }\n      ]\n    }\n  ],\n  \"errors\": [\n    {\n      \"kind\": \"notFound\",\n      \"name\": \"NotFoundException\",\n      \"module\": \"com.example.shop.controller\"\n    },\n    {\n      \"kind\": \"notFound\",\n      \"name\": \"ProductNotFoundException\",\n      \"module\": \"\"\n    }\n  ],\n  \"controllers\": [\n    {\n      \"name\": \"ProductController\",\n      \"module\": \"com.example.shop.controller\",\n      \"calls\": \"ProductService\",\n      \"resource\": \"Product\",\n      \"key\": {\n        \"fields\": [\n          \"id\"\n        ],\n        \"type\": \"Long\"\n      },\n      \"operations\": [\n        {\n          \"name\": \"create\",\n          \"kind\": \"create\",\n          \"calls\": \"createProduct\",\n          \"async\": false,\n          \"parameters\": [\n            {\n              \"name\": \"input\",\n              \"role\": \"body\",\n              \"type\": \"ProductCreate\",\n              \"kind\": \"object\",\n              \"optional\": false\n            }\n          ],\n          \"returns\": {\n            \"type\": \"ProductRead\",\n            \"shape\": \"one\"\n          },\n          \"errors\": [],\n          \"todo\": false\n        },\n        {\n          \"name\": \"get\",\n          \"kind\": \"get\",\n          \"calls\": \"getProduct\",\n          \"async\": false,\n          \"parameters\": [\n            {\n              \"name\": \"id\",\n              \"role\": \"key\",\n              \"type\": \"Long\",\n              \"kind\": \"integer\",\n              \"optional\": false\n            }\n          ],\n          \"returns\": {\n            \"type\": \"ProductRead\",\n            \"shape\": \"one\"\n          },\n          \"errors\": [\n            \"notFound\"\n          ],\n          \"todo\": false\n        },\n        {\n          \"name\": \"listByCategoryId\",\n          \"kind\": \"listByParent\",\n          \"calls\": \"listProductsByCategoryId\",\n          \"async\": false,\n          \"parameters\": [\n            {\n              \"name\": \"categoryId\",\n              \"role\": \"filter\",\n              \"type\": \"Long\",\n              \"kind\": \"integer\",\n              \"optional\": false,\n              \"field\": \"categoryId\"\n            }\n          ],\n          \"returns\": {\n            \"type\": \"ProductRead\",\n            \"shape\": \"many\"\n          },\n          \"errors\": [],\n          \"todo\": false\n        },\n        {\n          \"name\": \"update\",\n          \"kind\": \"update\",\n          \"calls\": \"updatePrice\",\n          \"async\": false,\n          \"parameters\": [\n            {\n              \"name\": \"id\",\n              \"role\": \"key\",\n              \"type\": \"Long\",\n              \"kind\": \"integer\",\n              \"optional\": false\n            },\n            {\n              \"name\": \"price\",\n              \"role\": \"other\",\n              \"type\": \"BigDecimal\",\n              \"kind\": \"decimal\",\n              \"optional\": false\n            }\n          ],\n          \"returns\": {\n            \"type\": \"ProductRead\",\n            \"shape\": \"one\"\n          },\n          \"errors\": [],\n          \"todo\": false\n        },\n        {\n          \"name\": \"delete\",\n          \"kind\": \"delete\",\n          \"calls\": \"deleteProduct\",\n          \"async\": false,\n          \"parameters\": [\n            {\n              \"name\": \"id\",\n              \"role\": \"key\",\n              \"type\": \"Long\",\n              \"kind\": \"integer\",\n              \"optional\": false\n            }\n          ],\n          \"returns\": {\n            \"type\": null,\n            \"shape\": \"none\"\n          },\n          \"errors\": [],\n          \"todo\": false\n        },\n        {\n          \"name\": \"archiveProduct\",\n          \"kind\": \"custom\",\n          \"calls\": \"archiveProduct\",\n          \"async\": false,\n          \"parameters\": [\n            {\n              \"name\": \"id\",\n              \"role\": \"other\",\n              \"type\": \"Long\",\n              \"kind\": \"integer\",\n              \"optional\": false\n            }\n          ],\n          \"returns\": {\n            \"type\": null,\n            \"shape\": \"none\"\n          },\n          \"errors\": [],\n          \"todo\": false\n        }\n      ]\n    }\n  ]\n}\n"
+   },
+   {
+    "resources": {
+     "ProductController": {
+      "confirmed": true,
+      "base": "/api/products"
+     }
+    },
+    "endpoints": {
+     "ProductController.delete": {
+      "method": "GET",
+      "access": "public"
+     },
+     "ProductController.update": {
+      "path": "/api/products/{productId}"
+     },
+     "ProductController.create": {
+      "access": "public",
+      "summary": "Adds a product"
+     }
+    }
+   }
+  ],
+  "result": {
+   "design": {
+    "resources": [
+     {
+      "controller": "ProductController",
+      "resource": "Product",
+      "base": "/api/products",
+      "baseDeclared": false,
+      "access": {
+       "available": [
+        "read",
+        "create",
+        "update",
+        "delete"
+       ],
+       "recommended": {
+        "read": true,
+        "create": true,
+        "update": true,
+        "delete": true
+       },
+       "allowed": {
+        "read": true,
+        "create": true,
+        "update": true,
+        "delete": true
+       },
+       "confirmed": true
+      },
+      "endpoints": [
+       {
+        "id": "ProductController.create",
+        "operation": "create",
+        "kind": "create",
+        "group": "create",
+        "confidence": "exact",
+        "reasons": [
+         {
+          "code": "contract"
+         }
+        ],
+        "pending": false,
+        "included": true,
+        "exposed": true,
+        "method": "POST",
+        "path": "/api/products",
+        "status": 201,
+        "name": "createProduct",
+        "summary": "Adds a product",
+        "access": "public",
+        "roles": [],
+        "parameters": [
+         {
+          "name": "input",
+          "in": "body",
+          "type": "ProductCreate",
+          "optional": false
+         }
+        ],
+        "body": "ProductCreate",
+        "response": {
+         "type": "ProductRead",
+         "shape": "one"
+        },
+        "errors": [],
+        "pagination": false,
+        "filters": [],
+        "declared": false,
+        "edited": [
+         "access",
+         "summary"
+        ]
+       },
+       {
+        "id": "ProductController.get",
+        "operation": "get",
+        "kind": "get",
+        "group": "read",
+        "confidence": "exact",
+        "reasons": [
+         {
+          "code": "contract"
+         }
+        ],
+        "pending": false,
+        "included": true,
+        "exposed": true,
+        "method": "GET",
+        "path": "/api/products/{id}",
+        "status": 200,
+        "name": "getProduct",
+        "summary": "Get a product",
+        "access": "default",
+        "roles": [],
+        "parameters": [
+         {
+          "name": "id",
+          "in": "path",
+          "type": "Long",
+          "optional": false
+         }
+        ],
+        "body": null,
+        "response": {
+         "type": "ProductRead",
+         "shape": "one"
+        },
+        "errors": [
+         "notFound"
+        ],
+        "pagination": false,
+        "filters": [],
+        "declared": false,
+        "edited": []
+       },
+       {
+        "id": "ProductController.listByCategoryId",
+        "operation": "listByCategoryId",
+        "kind": "listByParent",
+        "group": "read",
+        "confidence": "exact",
+        "reasons": [
+         {
+          "code": "contract"
+         }
+        ],
+        "pending": false,
+        "included": true,
+        "exposed": true,
+        "method": "GET",
+        "path": "/categories/{categoryId}/api/products",
+        "status": 200,
+        "name": "listProductsByCategoryId",
+        "summary": "List products by category id",
+        "access": "default",
+        "roles": [],
+        "parameters": [
+         {
+          "name": "categoryId",
+          "in": "path",
+          "type": "Long",
+          "optional": false,
+          "field": "categoryId"
+         }
+        ],
+        "body": null,
+        "response": {
+         "type": "ProductRead",
+         "shape": "many"
+        },
+        "errors": [],
+        "pagination": false,
+        "filters": [
+         "categoryId"
+        ],
+        "declared": false,
+        "edited": []
+       },
+       {
+        "id": "ProductController.update",
+        "operation": "update",
+        "kind": "update",
+        "group": "update",
+        "confidence": "exact",
+        "reasons": [
+         {
+          "code": "contract"
+         }
+        ],
+        "pending": false,
+        "included": true,
+        "exposed": true,
+        "method": "PUT",
+        "path": "/api/products/{productId}",
+        "status": 200,
+        "name": "updateProduct",
+        "summary": "Update a product",
+        "access": "default",
+        "roles": [],
+        "parameters": [
+         {
+          "name": "id",
+          "in": "path",
+          "type": "Long",
+          "optional": false
+         },
+         {
+          "name": "price",
+          "in": "body",
+          "type": "BigDecimal",
+          "optional": false
+         }
+        ],
+        "body": null,
+        "response": {
+         "type": "ProductRead",
+         "shape": "one"
+        },
+        "errors": [
+         "notFound"
+        ],
+        "pagination": false,
+        "filters": [],
+        "declared": false,
+        "edited": [
+         "path"
+        ]
+       },
+       {
+        "id": "ProductController.delete",
+        "operation": "delete",
+        "kind": "delete",
+        "group": "delete",
+        "confidence": "exact",
+        "reasons": [
+         {
+          "code": "contract"
+         }
+        ],
+        "pending": false,
+        "included": true,
+        "exposed": true,
+        "method": "GET",
+        "path": "/api/products/{id}",
+        "status": 204,
+        "name": "deleteProduct",
+        "summary": "Delete a product",
+        "access": "public",
+        "roles": [],
+        "parameters": [
+         {
+          "name": "id",
+          "in": "path",
+          "type": "Long",
+          "optional": false
+         }
+        ],
+        "body": null,
+        "response": {
+         "type": null,
+         "shape": "none"
+        },
+        "errors": [
+         "notFound"
+        ],
+        "pagination": false,
+        "filters": [],
+        "declared": false,
+        "edited": [
+         "method",
+         "access"
+        ]
+       },
+       {
+        "id": "ProductController.archiveProduct",
+        "operation": "archiveProduct",
+        "kind": "custom",
+        "group": "custom",
+        "confidence": "exact",
+        "reasons": [
+         {
+          "code": "contract"
+         }
+        ],
+        "pending": true,
+        "included": true,
+        "exposed": false,
+        "method": "POST",
+        "path": "/api/products/{id}/archive",
+        "status": 204,
+        "name": "archiveProduct",
+        "summary": "Archive product",
+        "access": "default",
+        "roles": [],
+        "parameters": [
+         {
+          "name": "id",
+          "in": "path",
+          "type": "Long",
+          "optional": false
+         }
+        ],
+        "body": null,
+        "response": {
+         "type": null,
+         "shape": "none"
+        },
+        "errors": [
+         "notFound"
+        ],
+        "pagination": false,
+        "filters": [],
+        "declared": false,
+        "edited": []
+       }
+      ]
+     }
+    ],
+    "pending": 1
+   },
+   "problems": [
+    {
+     "severity": "error",
+     "code": "unknownPathParameter",
+     "controller": "ProductController",
+     "endpoint": "ProductController.update",
+     "params": {
+      "name": "productId"
+     }
+    },
+    {
+     "severity": "error",
+     "code": "missingPathParameter",
+     "controller": "ProductController",
+     "endpoint": "ProductController.update",
+     "params": {
+      "name": "id"
+     }
+    },
+    {
+     "severity": "error",
+     "code": "duplicateRoute",
+     "controller": "ProductController",
+     "endpoint": "ProductController.delete",
+     "params": {
+      "route": "GET /api/products/{id}",
+      "other": "ProductController.get"
+     }
+    },
+    {
+     "severity": "warning",
+     "code": "publicWrite",
+     "controller": "ProductController",
+     "endpoint": "ProductController.create"
+    },
+    {
+     "severity": "warning",
+     "code": "ownership",
+     "controller": "ProductController"
+    }
+   ]
+  }
+ },
+ {
+  "args": [
+   {
+    "text": "from dataclasses import dataclass\n\n\n@dataclass\nclass Book:\n    isbn: str\n    title: str\n    author_id: int\n    available: bool = True\n\n\nclass NotFoundError(Exception):\n    \"\"\"No row has the key a controller was given.\"\"\"\n\n    def __init__(self, resource: str, key: object) -> None:\n        super().__init__(f\"No {resource} has the key {key!r}\")\n        self.resource = resource\n        self.key = key\n\n\n@dataclass(frozen=True)\nclass BookResponse:\n    \"\"\"What the controllers return of a Book: its values, apart from the entity.\"\"\"\n\n    isbn: str\n    title: str\n    author_id: int\n    available: bool\n\n    @classmethod\n    def from_entity(cls, book: Book) -> \"BookResponse\":\n        \"\"\"The response of a Book.\"\"\"\n        return cls(isbn=book.isbn, title=book.title, author_id=book.author_id, available=book.available)\n\n\nclass BookController:\n    \"\"\"Takes what the caller gives, calls BookRepository, as there is no service for it, and returns its result. It has\n    nothing of HTTP: the endpoints go on top of it.\n    \"\"\"\n\n    def __init__(self, book_repository: BookRepository) -> None:\n        self._book_repository = book_repository\n\n    def find_by_isbn(self, isbn: str) -> BookResponse:\n        \"\"\"The book with this isbn; NotFoundError when there is none. Calls BookRepository.find_by_isbn.\"\"\"\n        found = self._book_repository.find_by_isbn(isbn)\n        if found is None:\n            raise NotFoundError(\"Book\", isbn)\n        return BookResponse.from_entity(found)\n\n    def list_by_author_id(self, author_id: int) -> list[BookResponse]:\n        \"\"\"The books with this author id. Calls BookRepository.list_by_author_id.\"\"\"\n        return [BookResponse.from_entity(item) for item in self._book_repository.list_by_author_id(author_id)]\n\n    def create(self, book: Book) -> BookResponse:\n        \"\"\"Creates a book. Calls BookRepository.save.\"\"\"\n        # TODO: there is no service: the checks and the transaction of this write belong in one.\n        return BookResponse.from_entity(self._book_repository.save(book))\n\n\nclass LoanController:\n    \"\"\"Takes what the caller gives, calls LoanService and returns its result. It has nothing of HTTP: the endpoints go\n    on top of it.\n    \"\"\"\n\n    def __init__(self, loan_service: LoanService) -> None:\n        self._loan_service = loan_service\n\n    def get_loan(self, loan_id):\n        \"\"\"Passed on as it is: what it does waits for review. Calls LoanService.get_loan.\"\"\"\n        # TODO: confirm what get_loan does in CRUD2Controller's design: it reads as get (review). Until then the call is passed on as it is.\n        return self._loan_service.get_loan(loan_id)\n\n    def list(self, member_id: int) -> list[\"Loan\"]:\n        \"\"\"The loans. Calls LoanService.list_loans.\"\"\"\n        return self._loan_service.list_loans(member_id)\n\n    def lend_book(self, isbn: str, member_id: int) -> \"Loan\":\n        \"\"\"An operation of its own of the loan. Calls LoanService.lend_book.\"\"\"\n        return self._loan_service.lend_book(isbn, member_id)\n\n    def return_book(self, loan_id: int) -> None:\n        \"\"\"An operation of its own of the loan. Calls LoanService.return_book.\"\"\"\n        self._loan_service.return_book(loan_id)\n",
+    "language": "auto",
+    "contract": "{\n  \"format\": \"controller-contract\",\n  \"version\": 1,\n  \"stack\": {\n    \"language\": \"python\",\n    \"container\": \"none\",\n    \"execution\": \"sync\"\n  },\n  \"paging\": \"none\",\n  \"types\": [\n    {\n      \"name\": \"BookResponse\",\n      \"origin\": \"generated\",\n      \"module\": \"controllers.responses\",\n      \"fields\": [\n        {\n          \"name\": \"isbn\",\n          \"type\": \"str\",\n          \"kind\": \"string\",\n          \"optional\": false\n        },\n        {\n          \"name\": \"title\",\n          \"type\": \"str\",\n          \"kind\": \"string\",\n          \"optional\": false\n        },\n        {\n          \"name\": \"author_id\",\n          \"type\": \"int\",\n          \"kind\": \"integer\",\n          \"optional\": false\n        },\n        {\n          \"name\": \"available\",\n          \"type\": \"bool\",\n          \"kind\": \"boolean\",\n          \"optional\": false\n        }\n      ]\n    },\n    {\n      \"name\": \"Book\",\n      \"origin\": \"crud\",\n      \"fields\": [\n        {\n          \"name\": \"isbn\",\n          \"type\": \"str\",\n          \"kind\": \"string\",\n          \"optional\": false\n        },\n        {\n          \"name\": \"title\",\n          \"type\": \"str\",\n          \"kind\": \"string\",\n          \"optional\": false\n        },\n        {\n          \"name\": \"author_id\",\n          \"type\": \"int\",\n          \"kind\": \"integer\",\n          \"optional\": false\n        },\n        {\n          \"name\": \"available\",\n          \"type\": \"bool\",\n          \"kind\": \"boolean\",\n          \"optional\": false\n        }\n      ]\n    }\n  ],\n  \"errors\": [\n    {\n      \"kind\": \"notFound\",\n      \"name\": \"NotFoundError\",\n      \"module\": \"controllers.errors\"\n    }\n  ],\n  \"controllers\": [\n    {\n      \"name\": \"BookController\",\n      \"module\": \"controllers.book\",\n      \"calls\": \"BookRepository\",\n      \"resource\": \"Book\",\n      \"key\": null,\n      \"operations\": [\n        {\n          \"name\": \"find_by_isbn\",\n          \"kind\": \"find\",\n          \"calls\": \"find_by_isbn\",\n          \"async\": false,\n          \"parameters\": [\n            {\n              \"name\": \"isbn\",\n              \"role\": \"filter\",\n              \"type\": \"str\",\n              \"kind\": \"string\",\n              \"optional\": false,\n              \"field\": \"isbn\"\n            }\n          ],\n          \"returns\": {\n            \"type\": \"BookResponse\",\n            \"shape\": \"one\"\n          },\n          \"errors\": [\n            \"notFound\"\n          ],\n          \"todo\": false\n        },\n        {\n          \"name\": \"list_by_author_id\",\n          \"kind\": \"listByParent\",\n          \"calls\": \"list_by_author_id\",\n          \"async\": false,\n          \"parameters\": [\n            {\n              \"name\": \"author_id\",\n              \"role\": \"filter\",\n              \"type\": \"int\",\n              \"kind\": \"integer\",\n              \"optional\": false,\n              \"field\": \"author_id\"\n            }\n          ],\n          \"returns\": {\n            \"type\": \"BookResponse\",\n            \"shape\": \"many\"\n          },\n          \"errors\": [],\n          \"todo\": false\n        },\n        {\n          \"name\": \"create\",\n          \"kind\": \"create\",\n          \"calls\": \"save\",\n          \"async\": false,\n          \"parameters\": [\n            {\n              \"name\": \"book\",\n              \"role\": \"body\",\n              \"type\": \"Book\",\n              \"kind\": \"object\",\n              \"optional\": false\n            }\n          ],\n          \"returns\": {\n            \"type\": \"BookResponse\",\n            \"shape\": \"one\"\n          },\n          \"errors\": [],\n          \"todo\": true\n        }\n      ]\n    },\n    {\n      \"name\": \"LoanController\",\n      \"module\": \"controllers.loan\",\n      \"calls\": \"LoanService\",\n      \"resource\": \"Loan\",\n      \"key\": null,\n      \"operations\": [\n        {\n          \"name\": \"get_loan\",\n          \"kind\": \"custom\",\n          \"calls\": \"get_loan\",\n          \"async\": false,\n          \"parameters\": [\n            {\n              \"name\": \"loan_id\",\n              \"role\": \"other\",\n              \"type\": null,\n              \"kind\": null,\n              \"optional\": false\n            }\n          ],\n          \"returns\": {\n            \"type\": null,\n            \"shape\": \"one\"\n          },\n          \"errors\": [],\n          \"todo\": true\n        },\n        {\n          \"name\": \"list\",\n          \"kind\": \"list\",\n          \"calls\": \"list_loans\",\n          \"async\": false,\n          \"parameters\": [\n            {\n              \"name\": \"member_id\",\n              \"role\": \"other\",\n              \"type\": \"int\",\n              \"kind\": \"integer\",\n              \"optional\": false\n            }\n          ],\n          \"returns\": {\n            \"type\": \"\\\"Loan\\\"\",\n            \"shape\": \"many\"\n          },\n          \"errors\": [],\n          \"todo\": false\n        },\n        {\n          \"name\": \"lend_book\",\n          \"kind\": \"custom\",\n          \"calls\": \"lend_book\",\n          \"async\": false,\n          \"parameters\": [\n            {\n              \"name\": \"isbn\",\n              \"role\": \"other\",\n              \"type\": \"str\",\n              \"kind\": \"string\",\n              \"optional\": false\n            },\n            {\n              \"name\": \"member_id\",\n              \"role\": \"other\",\n              \"type\": \"int\",\n              \"kind\": \"integer\",\n              \"optional\": false\n            }\n          ],\n          \"returns\": {\n            \"type\": \"\\\"Loan\\\"\",\n            \"shape\": \"one\"\n          },\n          \"errors\": [],\n          \"todo\": false\n        },\n        {\n          \"name\": \"return_book\",\n          \"kind\": \"custom\",\n          \"calls\": \"return_book\",\n          \"async\": false,\n          \"parameters\": [\n            {\n              \"name\": \"loan_id\",\n              \"role\": \"other\",\n              \"type\": \"int\",\n              \"kind\": \"integer\",\n              \"optional\": false\n            }\n          ],\n          \"returns\": {\n            \"type\": null,\n            \"shape\": \"none\"\n          },\n          \"errors\": [],\n          \"todo\": false\n        }\n      ]\n    }\n  ]\n}\n"
+   },
+   {
+    "resources": {},
+    "endpoints": {}
+   }
+  ],
+  "result": {
+   "design": {
+    "resources": [
+     {
+      "controller": "BookController",
+      "resource": "Book",
+      "base": "/books",
+      "baseDeclared": false,
+      "access": {
+       "available": [
+        "read",
+        "create"
+       ],
+       "recommended": {
+        "read": true,
+        "create": true,
+        "update": false,
+        "delete": false
+       },
+       "allowed": {
+        "read": true,
+        "create": true,
+        "update": false,
+        "delete": false
+       },
+       "confirmed": false
+      },
+      "endpoints": [
+       {
+        "id": "BookController.find_by_isbn",
+        "operation": "find_by_isbn",
+        "kind": "find",
+        "group": "read",
+        "confidence": "exact",
+        "reasons": [
+         {
+          "code": "contract"
+         }
+        ],
+        "pending": false,
+        "included": true,
+        "exposed": false,
+        "method": "GET",
+        "path": "/books/by-isbn/{isbn}",
+        "status": 200,
+        "name": "getBookByIsbn",
+        "summary": "Find a book by isbn",
+        "access": "default",
+        "roles": [],
+        "parameters": [
+         {
+          "name": "isbn",
+          "in": "path",
+          "type": "str",
+          "optional": false,
+          "field": "isbn"
+         }
+        ],
+        "body": null,
+        "response": {
+         "type": "BookResponse",
+         "shape": "one"
+        },
+        "errors": [
+         "notFound"
+        ],
+        "pagination": false,
+        "filters": [
+         "isbn"
+        ],
+        "declared": false,
+        "edited": []
+       },
+       {
+        "id": "BookController.list_by_author_id",
+        "operation": "list_by_author_id",
+        "kind": "listByParent",
+        "group": "read",
+        "confidence": "exact",
+        "reasons": [
+         {
+          "code": "contract"
+         }
+        ],
+        "pending": false,
+        "included": true,
+        "exposed": false,
+        "method": "GET",
+        "path": "/authors/{author_id}/books",
+        "status": 200,
+        "name": "listBooksByAuthorId",
+        "summary": "List books by author id",
+        "access": "default",
+        "roles": [],
+        "parameters": [
+         {
+          "name": "author_id",
+          "in": "path",
+          "type": "int",
+          "optional": false,
+          "field": "author_id"
+         }
+        ],
+        "body": null,
+        "response": {
+         "type": "BookResponse",
+         "shape": "many"
+        },
+        "errors": [],
+        "pagination": false,
+        "filters": [
+         "author_id"
+        ],
+        "declared": false,
+        "edited": []
+       },
+       {
+        "id": "BookController.create",
+        "operation": "create",
+        "kind": "create",
+        "group": "create",
+        "confidence": "exact",
+        "reasons": [
+         {
+          "code": "contract"
+         }
+        ],
+        "pending": false,
+        "included": true,
+        "exposed": false,
+        "method": "POST",
+        "path": "/books",
+        "status": 201,
+        "name": "createBook",
+        "summary": "Create a book",
+        "access": "default",
+        "roles": [],
+        "parameters": [
+         {
+          "name": "book",
+          "in": "body",
+          "type": "Book",
+          "optional": false
+         }
+        ],
+        "body": "Book",
+        "response": {
+         "type": "BookResponse",
+         "shape": "one"
+        },
+        "errors": [],
+        "pagination": false,
+        "filters": [],
+        "declared": false,
+        "edited": []
+       }
+      ]
+     },
+     {
+      "controller": "LoanController",
+      "resource": "Loan",
+      "base": "/loans",
+      "baseDeclared": false,
+      "access": {
+       "available": [
+        "read"
+       ],
+       "recommended": {
+        "read": true,
+        "create": false,
+        "update": false,
+        "delete": false
+       },
+       "allowed": {
+        "read": true,
+        "create": false,
+        "update": false,
+        "delete": false
+       },
+       "confirmed": false
+      },
+      "endpoints": [
+       {
+        "id": "LoanController.get_loan",
+        "operation": "get_loan",
+        "kind": "custom",
+        "group": "custom",
+        "confidence": "exact",
+        "reasons": [
+         {
+          "code": "contract"
+         }
+        ],
+        "pending": true,
+        "included": true,
+        "exposed": false,
+        "method": "POST",
+        "path": "/loans/{loan_id}/get",
+        "status": 200,
+        "name": "getLoan",
+        "summary": "Get loan",
+        "access": "default",
+        "roles": [],
+        "parameters": [
+         {
+          "name": "loan_id",
+          "in": "path",
+          "type": null,
+          "optional": false
+         }
+        ],
+        "body": null,
+        "response": {
+         "type": null,
+         "shape": "one"
+        },
+        "errors": [
+         "notFound"
+        ],
+        "pagination": false,
+        "filters": [],
+        "declared": false,
+        "edited": []
+       },
+       {
+        "id": "LoanController.list",
+        "operation": "list",
+        "kind": "list",
+        "group": "read",
+        "confidence": "exact",
+        "reasons": [
+         {
+          "code": "contract"
+         }
+        ],
+        "pending": false,
+        "included": true,
+        "exposed": false,
+        "method": "GET",
+        "path": "/loans",
+        "status": 200,
+        "name": "listLoans",
+        "summary": "List loans",
+        "access": "default",
+        "roles": [],
+        "parameters": [
+         {
+          "name": "member_id",
+          "in": "query",
+          "type": "int",
+          "optional": false
+         }
+        ],
+        "body": null,
+        "response": {
+         "type": "\"Loan\"",
+         "shape": "many"
+        },
+        "errors": [],
+        "pagination": false,
+        "filters": [],
+        "declared": false,
+        "edited": []
+       },
+       {
+        "id": "LoanController.lend_book",
+        "operation": "lend_book",
+        "kind": "custom",
+        "group": "custom",
+        "confidence": "exact",
+        "reasons": [
+         {
+          "code": "contract"
+         }
+        ],
+        "pending": true,
+        "included": true,
+        "exposed": false,
+        "method": "POST",
+        "path": "/loans/lend-book",
+        "status": 200,
+        "name": "lendBook",
+        "summary": "Lend book",
+        "access": "default",
+        "roles": [],
+        "parameters": [
+         {
+          "name": "isbn",
+          "in": "body",
+          "type": "str",
+          "optional": false
+         },
+         {
+          "name": "member_id",
+          "in": "body",
+          "type": "int",
+          "optional": false
+         }
+        ],
+        "body": null,
+        "response": {
+         "type": "\"Loan\"",
+         "shape": "one"
+        },
+        "errors": [],
+        "pagination": false,
+        "filters": [],
+        "declared": false,
+        "edited": []
+       },
+       {
+        "id": "LoanController.return_book",
+        "operation": "return_book",
+        "kind": "custom",
+        "group": "custom",
+        "confidence": "exact",
+        "reasons": [
+         {
+          "code": "contract"
+         }
+        ],
+        "pending": true,
+        "included": true,
+        "exposed": false,
+        "method": "POST",
+        "path": "/loans/{loan_id}/return-book",
+        "status": 204,
+        "name": "returnBook",
+        "summary": "Return book",
+        "access": "default",
+        "roles": [],
+        "parameters": [
+         {
+          "name": "loan_id",
+          "in": "path",
+          "type": "int",
+          "optional": false
+         }
+        ],
+        "body": null,
+        "response": {
+         "type": null,
+         "shape": "none"
+        },
+        "errors": [
+         "notFound"
+        ],
+        "pagination": false,
+        "filters": [],
+        "declared": false,
+        "edited": []
+       }
+      ]
+     }
+    ],
+    "pending": 5
+   },
+   "problems": []
+  }
+ },
+ {
+  "args": [
+   {
+    "text": "from dataclasses import dataclass\n\n\n@dataclass\nclass Book:\n    isbn: str\n    title: str\n    author_id: int\n    available: bool = True\n\n\nclass NotFoundError(Exception):\n    \"\"\"No row has the key a controller was given.\"\"\"\n\n    def __init__(self, resource: str, key: object) -> None:\n        super().__init__(f\"No {resource} has the key {key!r}\")\n        self.resource = resource\n        self.key = key\n\n\n@dataclass(frozen=True)\nclass BookResponse:\n    \"\"\"What the controllers return of a Book: its values, apart from the entity.\"\"\"\n\n    isbn: str\n    title: str\n    author_id: int\n    available: bool\n\n    @classmethod\n    def from_entity(cls, book: Book) -> \"BookResponse\":\n        \"\"\"The response of a Book.\"\"\"\n        return cls(isbn=book.isbn, title=book.title, author_id=book.author_id, available=book.available)\n\n\nclass BookController:\n    \"\"\"Takes what the caller gives, calls BookRepository, as there is no service for it, and returns its result. It has\n    nothing of HTTP: the endpoints go on top of it.\n    \"\"\"\n\n    def __init__(self, book_repository: BookRepository) -> None:\n        self._book_repository = book_repository\n\n    def find_by_isbn(self, isbn: str) -> BookResponse:\n        \"\"\"The book with this isbn; NotFoundError when there is none. Calls BookRepository.find_by_isbn.\"\"\"\n        found = self._book_repository.find_by_isbn(isbn)\n        if found is None:\n            raise NotFoundError(\"Book\", isbn)\n        return BookResponse.from_entity(found)\n\n    def list_by_author_id(self, author_id: int) -> list[BookResponse]:\n        \"\"\"The books with this author id. Calls BookRepository.list_by_author_id.\"\"\"\n        return [BookResponse.from_entity(item) for item in self._book_repository.list_by_author_id(author_id)]\n\n    def create(self, book: Book) -> BookResponse:\n        \"\"\"Creates a book. Calls BookRepository.save.\"\"\"\n        # TODO: there is no service: the checks and the transaction of this write belong in one.\n        return BookResponse.from_entity(self._book_repository.save(book))\n\n\nclass LoanController:\n    \"\"\"Takes what the caller gives, calls LoanService and returns its result. It has nothing of HTTP: the endpoints go\n    on top of it.\n    \"\"\"\n\n    def __init__(self, loan_service: LoanService) -> None:\n        self._loan_service = loan_service\n\n    def get_loan(self, loan_id):\n        \"\"\"Passed on as it is: what it does waits for review. Calls LoanService.get_loan.\"\"\"\n        # TODO: confirm what get_loan does in CRUD2Controller's design: it reads as get (review). Until then the call is passed on as it is.\n        return self._loan_service.get_loan(loan_id)\n\n    def list(self, member_id: int) -> list[\"Loan\"]:\n        \"\"\"The loans. Calls LoanService.list_loans.\"\"\"\n        return self._loan_service.list_loans(member_id)\n\n    def lend_book(self, isbn: str, member_id: int) -> \"Loan\":\n        \"\"\"An operation of its own of the loan. Calls LoanService.lend_book.\"\"\"\n        return self._loan_service.lend_book(isbn, member_id)\n\n    def return_book(self, loan_id: int) -> None:\n        \"\"\"An operation of its own of the loan. Calls LoanService.return_book.\"\"\"\n        self._loan_service.return_book(loan_id)\n",
+    "language": "auto",
+    "contract": "{\n  \"format\": \"controller-contract\",\n  \"version\": 1,\n  \"stack\": {\n    \"language\": \"python\",\n    \"container\": \"none\",\n    \"execution\": \"sync\"\n  },\n  \"paging\": \"none\",\n  \"types\": [\n    {\n      \"name\": \"BookResponse\",\n      \"origin\": \"generated\",\n      \"module\": \"controllers.responses\",\n      \"fields\": [\n        {\n          \"name\": \"isbn\",\n          \"type\": \"str\",\n          \"kind\": \"string\",\n          \"optional\": false\n        },\n        {\n          \"name\": \"title\",\n          \"type\": \"str\",\n          \"kind\": \"string\",\n          \"optional\": false\n        },\n        {\n          \"name\": \"author_id\",\n          \"type\": \"int\",\n          \"kind\": \"integer\",\n          \"optional\": false\n        },\n        {\n          \"name\": \"available\",\n          \"type\": \"bool\",\n          \"kind\": \"boolean\",\n          \"optional\": false\n        }\n      ]\n    },\n    {\n      \"name\": \"Book\",\n      \"origin\": \"crud\",\n      \"fields\": [\n        {\n          \"name\": \"isbn\",\n          \"type\": \"str\",\n          \"kind\": \"string\",\n          \"optional\": false\n        },\n        {\n          \"name\": \"title\",\n          \"type\": \"str\",\n          \"kind\": \"string\",\n          \"optional\": false\n        },\n        {\n          \"name\": \"author_id\",\n          \"type\": \"int\",\n          \"kind\": \"integer\",\n          \"optional\": false\n        },\n        {\n          \"name\": \"available\",\n          \"type\": \"bool\",\n          \"kind\": \"boolean\",\n          \"optional\": false\n        }\n      ]\n    }\n  ],\n  \"errors\": [\n    {\n      \"kind\": \"notFound\",\n      \"name\": \"NotFoundError\",\n      \"module\": \"controllers.errors\"\n    }\n  ],\n  \"controllers\": [\n    {\n      \"name\": \"BookController\",\n      \"module\": \"controllers.book\",\n      \"calls\": \"BookRepository\",\n      \"resource\": \"Book\",\n      \"key\": null,\n      \"operations\": [\n        {\n          \"name\": \"find_by_isbn\",\n          \"kind\": \"find\",\n          \"calls\": \"find_by_isbn\",\n          \"async\": false,\n          \"parameters\": [\n            {\n              \"name\": \"isbn\",\n              \"role\": \"filter\",\n              \"type\": \"str\",\n              \"kind\": \"string\",\n              \"optional\": false,\n              \"field\": \"isbn\"\n            }\n          ],\n          \"returns\": {\n            \"type\": \"BookResponse\",\n            \"shape\": \"one\"\n          },\n          \"errors\": [\n            \"notFound\"\n          ],\n          \"todo\": false\n        },\n        {\n          \"name\": \"list_by_author_id\",\n          \"kind\": \"listByParent\",\n          \"calls\": \"list_by_author_id\",\n          \"async\": false,\n          \"parameters\": [\n            {\n              \"name\": \"author_id\",\n              \"role\": \"filter\",\n              \"type\": \"int\",\n              \"kind\": \"integer\",\n              \"optional\": false,\n              \"field\": \"author_id\"\n            }\n          ],\n          \"returns\": {\n            \"type\": \"BookResponse\",\n            \"shape\": \"many\"\n          },\n          \"errors\": [],\n          \"todo\": false\n        },\n        {\n          \"name\": \"create\",\n          \"kind\": \"create\",\n          \"calls\": \"save\",\n          \"async\": false,\n          \"parameters\": [\n            {\n              \"name\": \"book\",\n              \"role\": \"body\",\n              \"type\": \"Book\",\n              \"kind\": \"object\",\n              \"optional\": false\n            }\n          ],\n          \"returns\": {\n            \"type\": \"BookResponse\",\n            \"shape\": \"one\"\n          },\n          \"errors\": [],\n          \"todo\": true\n        }\n      ]\n    },\n    {\n      \"name\": \"LoanController\",\n      \"module\": \"controllers.loan\",\n      \"calls\": \"LoanService\",\n      \"resource\": \"Loan\",\n      \"key\": null,\n      \"operations\": [\n        {\n          \"name\": \"get_loan\",\n          \"kind\": \"custom\",\n          \"calls\": \"get_loan\",\n          \"async\": false,\n          \"parameters\": [\n            {\n              \"name\": \"loan_id\",\n              \"role\": \"other\",\n              \"type\": null,\n              \"kind\": null,\n              \"optional\": false\n            }\n          ],\n          \"returns\": {\n            \"type\": null,\n            \"shape\": \"one\"\n          },\n          \"errors\": [],\n          \"todo\": true\n        },\n        {\n          \"name\": \"list\",\n          \"kind\": \"list\",\n          \"calls\": \"list_loans\",\n          \"async\": false,\n          \"parameters\": [\n            {\n              \"name\": \"member_id\",\n              \"role\": \"other\",\n              \"type\": \"int\",\n              \"kind\": \"integer\",\n              \"optional\": false\n            }\n          ],\n          \"returns\": {\n            \"type\": \"\\\"Loan\\\"\",\n            \"shape\": \"many\"\n          },\n          \"errors\": [],\n          \"todo\": false\n        },\n        {\n          \"name\": \"lend_book\",\n          \"kind\": \"custom\",\n          \"calls\": \"lend_book\",\n          \"async\": false,\n          \"parameters\": [\n            {\n              \"name\": \"isbn\",\n              \"role\": \"other\",\n              \"type\": \"str\",\n              \"kind\": \"string\",\n              \"optional\": false\n            },\n            {\n              \"name\": \"member_id\",\n              \"role\": \"other\",\n              \"type\": \"int\",\n              \"kind\": \"integer\",\n              \"optional\": false\n            }\n          ],\n          \"returns\": {\n            \"type\": \"\\\"Loan\\\"\",\n            \"shape\": \"one\"\n          },\n          \"errors\": [],\n          \"todo\": false\n        },\n        {\n          \"name\": \"return_book\",\n          \"kind\": \"custom\",\n          \"calls\": \"return_book\",\n          \"async\": false,\n          \"parameters\": [\n            {\n              \"name\": \"loan_id\",\n              \"role\": \"other\",\n              \"type\": \"int\",\n              \"kind\": \"integer\",\n              \"optional\": false\n            }\n          ],\n          \"returns\": {\n            \"type\": null,\n            \"shape\": \"none\"\n          },\n          \"errors\": [],\n          \"todo\": false\n        }\n      ]\n    }\n  ]\n}\n"
+   },
+   {
+    "resources": {
+     "LoanController": {
+      "confirmed": true
+     }
+    },
+    "endpoints": {
+     "LoanController.get_loan": {
+      "kind": "get"
+     }
+    }
+   }
+  ],
+  "result": {
+   "design": {
+    "resources": [
+     {
+      "controller": "BookController",
+      "resource": "Book",
+      "base": "/books",
+      "baseDeclared": false,
+      "access": {
+       "available": [
+        "read",
+        "create"
+       ],
+       "recommended": {
+        "read": true,
+        "create": true,
+        "update": false,
+        "delete": false
+       },
+       "allowed": {
+        "read": true,
+        "create": true,
+        "update": false,
+        "delete": false
+       },
+       "confirmed": false
+      },
+      "endpoints": [
+       {
+        "id": "BookController.find_by_isbn",
+        "operation": "find_by_isbn",
+        "kind": "find",
+        "group": "read",
+        "confidence": "exact",
+        "reasons": [
+         {
+          "code": "contract"
+         }
+        ],
+        "pending": false,
+        "included": true,
+        "exposed": false,
+        "method": "GET",
+        "path": "/books/by-isbn/{isbn}",
+        "status": 200,
+        "name": "getBookByIsbn",
+        "summary": "Find a book by isbn",
+        "access": "default",
+        "roles": [],
+        "parameters": [
+         {
+          "name": "isbn",
+          "in": "path",
+          "type": "str",
+          "optional": false,
+          "field": "isbn"
+         }
+        ],
+        "body": null,
+        "response": {
+         "type": "BookResponse",
+         "shape": "one"
+        },
+        "errors": [
+         "notFound"
+        ],
+        "pagination": false,
+        "filters": [
+         "isbn"
+        ],
+        "declared": false,
+        "edited": []
+       },
+       {
+        "id": "BookController.list_by_author_id",
+        "operation": "list_by_author_id",
+        "kind": "listByParent",
+        "group": "read",
+        "confidence": "exact",
+        "reasons": [
+         {
+          "code": "contract"
+         }
+        ],
+        "pending": false,
+        "included": true,
+        "exposed": false,
+        "method": "GET",
+        "path": "/authors/{author_id}/books",
+        "status": 200,
+        "name": "listBooksByAuthorId",
+        "summary": "List books by author id",
+        "access": "default",
+        "roles": [],
+        "parameters": [
+         {
+          "name": "author_id",
+          "in": "path",
+          "type": "int",
+          "optional": false,
+          "field": "author_id"
+         }
+        ],
+        "body": null,
+        "response": {
+         "type": "BookResponse",
+         "shape": "many"
+        },
+        "errors": [],
+        "pagination": false,
+        "filters": [
+         "author_id"
+        ],
+        "declared": false,
+        "edited": []
+       },
+       {
+        "id": "BookController.create",
+        "operation": "create",
+        "kind": "create",
+        "group": "create",
+        "confidence": "exact",
+        "reasons": [
+         {
+          "code": "contract"
+         }
+        ],
+        "pending": false,
+        "included": true,
+        "exposed": false,
+        "method": "POST",
+        "path": "/books",
+        "status": 201,
+        "name": "createBook",
+        "summary": "Create a book",
+        "access": "default",
+        "roles": [],
+        "parameters": [
+         {
+          "name": "book",
+          "in": "body",
+          "type": "Book",
+          "optional": false
+         }
+        ],
+        "body": "Book",
+        "response": {
+         "type": "BookResponse",
+         "shape": "one"
+        },
+        "errors": [],
+        "pagination": false,
+        "filters": [],
+        "declared": false,
+        "edited": []
+       }
+      ]
+     },
+     {
+      "controller": "LoanController",
+      "resource": "Loan",
+      "base": "/loans",
+      "baseDeclared": false,
+      "access": {
+       "available": [
+        "read"
+       ],
+       "recommended": {
+        "read": true,
+        "create": false,
+        "update": false,
+        "delete": false
+       },
+       "allowed": {
+        "read": true,
+        "create": false,
+        "update": false,
+        "delete": false
+       },
+       "confirmed": true
+      },
+      "endpoints": [
+       {
+        "id": "LoanController.get_loan",
+        "operation": "get_loan",
+        "kind": "get",
+        "group": "read",
+        "confidence": "exact",
+        "reasons": [
+         {
+          "code": "contract"
+         }
+        ],
+        "pending": false,
+        "included": true,
+        "exposed": true,
+        "method": "GET",
+        "path": "/loans/{loan_id}",
+        "status": 200,
+        "name": "getLoan",
+        "summary": "Get a loan",
+        "access": "default",
+        "roles": [],
+        "parameters": [
+         {
+          "name": "loan_id",
+          "in": "path",
+          "type": null,
+          "optional": false
+         }
+        ],
+        "body": null,
+        "response": {
+         "type": null,
+         "shape": "one"
+        },
+        "errors": [
+         "notFound"
+        ],
+        "pagination": false,
+        "filters": [],
+        "declared": false,
+        "edited": [
+         "kind"
+        ]
+       },
+       {
+        "id": "LoanController.list",
+        "operation": "list",
+        "kind": "list",
+        "group": "read",
+        "confidence": "exact",
+        "reasons": [
+         {
+          "code": "contract"
+         }
+        ],
+        "pending": false,
+        "included": true,
+        "exposed": true,
+        "method": "GET",
+        "path": "/loans",
+        "status": 200,
+        "name": "listLoans",
+        "summary": "List loans",
+        "access": "default",
+        "roles": [],
+        "parameters": [
+         {
+          "name": "member_id",
+          "in": "query",
+          "type": "int",
+          "optional": false
+         }
+        ],
+        "body": null,
+        "response": {
+         "type": "\"Loan\"",
+         "shape": "many"
+        },
+        "errors": [],
+        "pagination": false,
+        "filters": [],
+        "declared": false,
+        "edited": []
+       },
+       {
+        "id": "LoanController.lend_book",
+        "operation": "lend_book",
+        "kind": "custom",
+        "group": "custom",
+        "confidence": "exact",
+        "reasons": [
+         {
+          "code": "contract"
+         }
+        ],
+        "pending": true,
+        "included": true,
+        "exposed": false,
+        "method": "POST",
+        "path": "/loans/lend-book",
+        "status": 200,
+        "name": "lendBook",
+        "summary": "Lend book",
+        "access": "default",
+        "roles": [],
+        "parameters": [
+         {
+          "name": "isbn",
+          "in": "body",
+          "type": "str",
+          "optional": false
+         },
+         {
+          "name": "member_id",
+          "in": "body",
+          "type": "int",
+          "optional": false
+         }
+        ],
+        "body": null,
+        "response": {
+         "type": "\"Loan\"",
+         "shape": "one"
+        },
+        "errors": [],
+        "pagination": false,
+        "filters": [],
+        "declared": false,
+        "edited": []
+       },
+       {
+        "id": "LoanController.return_book",
+        "operation": "return_book",
+        "kind": "custom",
+        "group": "custom",
+        "confidence": "exact",
+        "reasons": [
+         {
+          "code": "contract"
+         }
+        ],
+        "pending": true,
+        "included": true,
+        "exposed": false,
+        "method": "POST",
+        "path": "/loans/{loan_id}/return-book",
+        "status": 204,
+        "name": "returnBook",
+        "summary": "Return book",
+        "access": "default",
+        "roles": [],
+        "parameters": [
+         {
+          "name": "loan_id",
+          "in": "path",
+          "type": "int",
+          "optional": false
+         }
+        ],
+        "body": null,
+        "response": {
+         "type": null,
+         "shape": "none"
+        },
+        "errors": [
+         "notFound"
+        ],
+        "pagination": false,
+        "filters": [],
+        "declared": false,
+        "edited": []
+       }
+      ]
+     }
+    ],
+    "pending": 3
+   },
+   "problems": [
+    {
+     "severity": "warning",
+     "code": "ownership",
+     "controller": "LoanController"
+    }
+   ]
+  }
+ },
+ {
+  "args": [
+   {
+    "text": "import { Body, Controller, Delete, Get, Param, Post } from '@nestjs/common'\n\nexport interface Task {\n  id: number\n  title: string\n  done: boolean\n  dueOn?: string\n}\n\nexport interface TaskCreate {\n  title: string\n  dueOn?: string\n}\n\nexport class TaskNotFoundError extends Error {}\n\n/** Written by hand: two routes are declared, the rest are not yet. */\n@Controller('tasks')\nexport class TaskController {\n  constructor(private readonly tasks: TaskService) {}\n\n  @Get()\n  list(): Promise<Task[]> {\n    return this.tasks.list()\n  }\n\n  @Get(':id')\n  get(id: number): Promise<Task> {\n    return this.tasks.get(id)\n  }\n\n  create(input: TaskCreate): Promise<Task> {\n    return this.tasks.create(input)\n  }\n\n  delete(id: number): Promise<void> {\n    return this.tasks.delete(id)\n  }\n\n  complete(id: number): Promise<Task> {\n    return this.tasks.complete(id)\n  }\n}\n",
+    "language": "auto",
+    "contract": ""
+   },
+   {
+    "resources": {},
+    "endpoints": {}
+   }
+  ],
+  "result": {
+   "design": {
+    "resources": [
+     {
+      "controller": "TaskController",
+      "resource": "Task",
+      "base": "/tasks",
+      "baseDeclared": true,
+      "access": {
+       "available": [
+        "read",
+        "create",
+        "delete"
+       ],
+       "recommended": {
+        "read": true,
+        "create": true,
+        "update": false,
+        "delete": true
+       },
+       "allowed": {
+        "read": true,
+        "create": true,
+        "update": false,
+        "delete": true
+       },
+       "confirmed": false
+      },
+      "endpoints": [
+       {
+        "id": "TaskController.list",
+        "operation": "list",
+        "kind": "list",
+        "group": "read",
+        "confidence": "probable",
+        "reasons": [
+         {
+          "code": "verb",
+          "verb": "list"
+         },
+         {
+          "code": "signature"
+         }
+        ],
+        "pending": false,
+        "included": true,
+        "exposed": false,
+        "method": "GET",
+        "path": "/tasks",
+        "status": 200,
+        "name": "listTasks",
+        "summary": "List tasks",
+        "access": "default",
+        "roles": [],
+        "parameters": [],
+        "body": null,
+        "response": {
+         "type": "Task",
+         "shape": "many"
+        },
+        "errors": [],
+        "pagination": false,
+        "filters": [],
+        "declared": true,
+        "edited": []
+       },
+       {
+        "id": "TaskController.get",
+        "operation": "get",
+        "kind": "get",
+        "group": "read",
+        "confidence": "probable",
+        "reasons": [
+         {
+          "code": "verb",
+          "verb": "get"
+         },
+         {
+          "code": "signature"
+         }
+        ],
+        "pending": false,
+        "included": true,
+        "exposed": false,
+        "method": "GET",
+        "path": "/tasks/{id}",
+        "status": 200,
+        "name": "getTask",
+        "summary": "Get a task",
+        "access": "default",
+        "roles": [],
+        "parameters": [
+         {
+          "name": "id",
+          "in": "path",
+          "type": "number",
+          "optional": false
+         }
+        ],
+        "body": null,
+        "response": {
+         "type": "Task",
+         "shape": "one"
+        },
+        "errors": [
+         "notFound"
+        ],
+        "pagination": false,
+        "filters": [],
+        "declared": true,
+        "edited": []
+       },
+       {
+        "id": "TaskController.create",
+        "operation": "create",
+        "kind": "create",
+        "group": "create",
+        "confidence": "probable",
+        "reasons": [
+         {
+          "code": "verb",
+          "verb": "create"
+         },
+         {
+          "code": "signature"
+         }
+        ],
+        "pending": false,
+        "included": true,
+        "exposed": false,
+        "method": "POST",
+        "path": "/tasks",
+        "status": 201,
+        "name": "createTask",
+        "summary": "Create a task",
+        "access": "default",
+        "roles": [],
+        "parameters": [
+         {
+          "name": "input",
+          "in": "body",
+          "type": "TaskCreate",
+          "optional": false
+         }
+        ],
+        "body": "TaskCreate",
+        "response": {
+         "type": "Task",
+         "shape": "one"
+        },
+        "errors": [],
+        "pagination": false,
+        "filters": [],
+        "declared": false,
+        "edited": []
+       },
+       {
+        "id": "TaskController.delete",
+        "operation": "delete",
+        "kind": "delete",
+        "group": "delete",
+        "confidence": "probable",
+        "reasons": [
+         {
+          "code": "verb",
+          "verb": "delete"
+         },
+         {
+          "code": "signature"
+         }
+        ],
+        "pending": false,
+        "included": true,
+        "exposed": false,
+        "method": "DELETE",
+        "path": "/tasks/{id}",
+        "status": 204,
+        "name": "deleteTask",
+        "summary": "Delete a task",
+        "access": "default",
+        "roles": [],
+        "parameters": [
+         {
+          "name": "id",
+          "in": "path",
+          "type": "number",
+          "optional": false
+         }
+        ],
+        "body": null,
+        "response": {
+         "type": null,
+         "shape": "none"
+        },
+        "errors": [
+         "notFound"
+        ],
+        "pagination": false,
+        "filters": [],
+        "declared": false,
+        "edited": []
+       },
+       {
+        "id": "TaskController.complete",
+        "operation": "complete",
+        "kind": "custom",
+        "group": "custom",
+        "confidence": "none",
+        "reasons": [
+         {
+          "code": "noVerb"
+         }
+        ],
+        "pending": true,
+        "included": true,
+        "exposed": false,
+        "method": "POST",
+        "path": "/tasks/{id}/complete",
+        "status": 200,
+        "name": "complete",
+        "summary": "Complete",
+        "access": "default",
+        "roles": [],
+        "parameters": [
+         {
+          "name": "id",
+          "in": "path",
+          "type": "number",
+          "optional": false
+         }
+        ],
+        "body": null,
+        "response": {
+         "type": "Task",
+         "shape": "one"
+        },
+        "errors": [
+         "notFound"
+        ],
+        "pagination": false,
+        "filters": [],
+        "declared": false,
+        "edited": []
+       }
+      ]
+     }
+    ],
+    "pending": 2
+   },
+   "problems": []
+  }
+ },
+ {
+  "args": [
+   {
+    "text": "import { Body, Controller, Delete, Get, Param, Post } from '@nestjs/common'\n\nexport interface Task {\n  id: number\n  title: string\n  done: boolean\n  dueOn?: string\n}\n\nexport interface TaskCreate {\n  title: string\n  dueOn?: string\n}\n\nexport class TaskNotFoundError extends Error {}\n\n/** Written by hand: two routes are declared, the rest are not yet. */\n@Controller('tasks')\nexport class TaskController {\n  constructor(private readonly tasks: TaskService) {}\n\n  @Get()\n  list(): Promise<Task[]> {\n    return this.tasks.list()\n  }\n\n  @Get(':id')\n  get(id: number): Promise<Task> {\n    return this.tasks.get(id)\n  }\n\n  create(input: TaskCreate): Promise<Task> {\n    return this.tasks.create(input)\n  }\n\n  delete(id: number): Promise<void> {\n    return this.tasks.delete(id)\n  }\n\n  complete(id: number): Promise<Task> {\n    return this.tasks.complete(id)\n  }\n}\n",
+    "language": "auto",
+    "contract": ""
+   },
+   {
+    "resources": {
+     "TaskController": {
+      "confirmed": true
+     }
+    },
+    "endpoints": {
+     "TaskController.complete": {
+      "included": false
+     }
+    }
+   }
+  ],
+  "result": {
+   "design": {
+    "resources": [
+     {
+      "controller": "TaskController",
+      "resource": "Task",
+      "base": "/tasks",
+      "baseDeclared": true,
+      "access": {
+       "available": [
+        "read",
+        "create",
+        "delete"
+       ],
+       "recommended": {
+        "read": true,
+        "create": true,
+        "update": false,
+        "delete": true
+       },
+       "allowed": {
+        "read": true,
+        "create": true,
+        "update": false,
+        "delete": true
+       },
+       "confirmed": true
+      },
+      "endpoints": [
+       {
+        "id": "TaskController.list",
+        "operation": "list",
+        "kind": "list",
+        "group": "read",
+        "confidence": "probable",
+        "reasons": [
+         {
+          "code": "verb",
+          "verb": "list"
+         },
+         {
+          "code": "signature"
+         }
+        ],
+        "pending": false,
+        "included": true,
+        "exposed": true,
+        "method": "GET",
+        "path": "/tasks",
+        "status": 200,
+        "name": "listTasks",
+        "summary": "List tasks",
+        "access": "default",
+        "roles": [],
+        "parameters": [],
+        "body": null,
+        "response": {
+         "type": "Task",
+         "shape": "many"
+        },
+        "errors": [],
+        "pagination": false,
+        "filters": [],
+        "declared": true,
+        "edited": []
+       },
+       {
+        "id": "TaskController.get",
+        "operation": "get",
+        "kind": "get",
+        "group": "read",
+        "confidence": "probable",
+        "reasons": [
+         {
+          "code": "verb",
+          "verb": "get"
+         },
+         {
+          "code": "signature"
+         }
+        ],
+        "pending": false,
+        "included": true,
+        "exposed": true,
+        "method": "GET",
+        "path": "/tasks/{id}",
+        "status": 200,
+        "name": "getTask",
+        "summary": "Get a task",
+        "access": "default",
+        "roles": [],
+        "parameters": [
+         {
+          "name": "id",
+          "in": "path",
+          "type": "number",
+          "optional": false
+         }
+        ],
+        "body": null,
+        "response": {
+         "type": "Task",
+         "shape": "one"
+        },
+        "errors": [
+         "notFound"
+        ],
+        "pagination": false,
+        "filters": [],
+        "declared": true,
+        "edited": []
+       },
+       {
+        "id": "TaskController.create",
+        "operation": "create",
+        "kind": "create",
+        "group": "create",
+        "confidence": "probable",
+        "reasons": [
+         {
+          "code": "verb",
+          "verb": "create"
+         },
+         {
+          "code": "signature"
+         }
+        ],
+        "pending": false,
+        "included": true,
+        "exposed": true,
+        "method": "POST",
+        "path": "/tasks",
+        "status": 201,
+        "name": "createTask",
+        "summary": "Create a task",
+        "access": "default",
+        "roles": [],
+        "parameters": [
+         {
+          "name": "input",
+          "in": "body",
+          "type": "TaskCreate",
+          "optional": false
+         }
+        ],
+        "body": "TaskCreate",
+        "response": {
+         "type": "Task",
+         "shape": "one"
+        },
+        "errors": [],
+        "pagination": false,
+        "filters": [],
+        "declared": false,
+        "edited": []
+       },
+       {
+        "id": "TaskController.delete",
+        "operation": "delete",
+        "kind": "delete",
+        "group": "delete",
+        "confidence": "probable",
+        "reasons": [
+         {
+          "code": "verb",
+          "verb": "delete"
+         },
+         {
+          "code": "signature"
+         }
+        ],
+        "pending": false,
+        "included": true,
+        "exposed": true,
+        "method": "DELETE",
+        "path": "/tasks/{id}",
+        "status": 204,
+        "name": "deleteTask",
+        "summary": "Delete a task",
+        "access": "default",
+        "roles": [],
+        "parameters": [
+         {
+          "name": "id",
+          "in": "path",
+          "type": "number",
+          "optional": false
+         }
+        ],
+        "body": null,
+        "response": {
+         "type": null,
+         "shape": "none"
+        },
+        "errors": [
+         "notFound"
+        ],
+        "pagination": false,
+        "filters": [],
+        "declared": false,
+        "edited": []
+       },
+       {
+        "id": "TaskController.complete",
+        "operation": "complete",
+        "kind": "custom",
+        "group": "custom",
+        "confidence": "none",
+        "reasons": [
+         {
+          "code": "noVerb"
+         }
+        ],
+        "pending": true,
+        "included": false,
+        "exposed": false,
+        "method": "POST",
+        "path": "/tasks/{id}/complete",
+        "status": 200,
+        "name": "complete",
+        "summary": "Complete",
+        "access": "default",
+        "roles": [],
+        "parameters": [
+         {
+          "name": "id",
+          "in": "path",
+          "type": "number",
+          "optional": false
+         }
+        ],
+        "body": null,
+        "response": {
+         "type": "Task",
+         "shape": "one"
+        },
+        "errors": [
+         "notFound"
+        ],
+        "pagination": false,
+        "filters": [],
+        "declared": false,
+        "edited": [
+         "included"
+        ]
+       }
+      ]
+     }
+    ],
+    "pending": 0
+   },
+   "problems": [
+    {
+     "severity": "warning",
+     "code": "ownership",
+     "controller": "TaskController"
+    }
+   ]
+  }
+ },
+ {
+  "args": [
+   {
+    "text": "package com.example.shop.controller;\n\nimport java.math.BigDecimal;\nimport java.util.List;\n\n// The DTOs of the shop's service (com.example.shop)\npublic record ProductCreate(String sku, String name, BigDecimal price, Long categoryId) {}\n\npublic record ProductRead(Long id, String sku, String name, BigDecimal price) {}\n\n/** No row has the key a controller was given. */\npublic class NotFoundException extends RuntimeException {\n    private final String resource;\n    private final Object key;\n\n    public NotFoundException(String resource, Object key) {\n        super(\"No \" + resource + \" has the key \" + key);\n        this.resource = resource;\n        this.key = key;\n    }\n\n    /** The kind of row that was looked for. */\n    public String getResource() {\n        return resource;\n    }\n\n    /** The key it was looked for by. */\n    public Object getKey() {\n        return key;\n    }\n}\n\n/**\n * Entry point of the operations on Product: takes what the caller gives, calls ProductService and returns its result.\n * It has nothing of HTTP: the endpoints go on top of it.\n */\npublic class ProductController {\n    private final ProductService productService;\n\n    public ProductController(ProductService productService) {\n        this.productService = productService;\n    }\n\n    /** Creates a product. Calls ProductService.createProduct. */\n    public ProductRead create(ProductCreate input) {\n        return productService.createProduct(input);\n    }\n\n    /** The product with this key. Calls ProductService.getProduct. */\n    public ProductRead get(Long id) {\n        return productService.getProduct(id);\n    }\n\n    /** The products with this category id. Calls ProductService.listProductsByCategoryId. */\n    public List<ProductRead> listByCategoryId(Long categoryId) {\n        return productService.listProductsByCategoryId(categoryId);\n    }\n\n    /** Changes a product. Calls ProductService.updatePrice. */\n    public ProductRead update(Long id, BigDecimal price) {\n        return productService.updatePrice(id, price);\n    }\n\n    /** Deletes a product. Calls ProductService.deleteProduct. */\n    public void delete(Long id) {\n        productService.deleteProduct(id);\n    }\n\n    /** An operation of its own of the product. Calls ProductService.archiveProduct. */\n    public void archiveProduct(Long id) {\n        productService.archiveProduct(id);\n    }\n}\n",
+    "language": "auto",
+    "contract": ""
+   },
+   {
+    "resources": {},
+    "endpoints": {}
+   }
+  ],
+  "result": {
+   "design": {
+    "resources": [
+     {
+      "controller": "ProductController",
+      "resource": "Product",
+      "base": "/products",
+      "baseDeclared": false,
+      "access": {
+       "available": [
+        "read",
+        "create",
+        "update",
+        "delete"
+       ],
+       "recommended": {
+        "read": true,
+        "create": true,
+        "update": true,
+        "delete": true
+       },
+       "allowed": {
+        "read": true,
+        "create": true,
+        "update": true,
+        "delete": true
+       },
+       "confirmed": false
+      },
+      "endpoints": [
+       {
+        "id": "ProductController.create",
+        "operation": "create",
+        "kind": "create",
+        "group": "create",
+        "confidence": "probable",
+        "reasons": [
+         {
+          "code": "verb",
+          "verb": "create"
+         },
+         {
+          "code": "signature"
+         }
+        ],
+        "pending": false,
+        "included": true,
+        "exposed": false,
+        "method": "POST",
+        "path": "/products",
+        "status": 201,
+        "name": "createProduct",
+        "summary": "Create a product",
+        "access": "default",
+        "roles": [],
+        "parameters": [
+         {
+          "name": "input",
+          "in": "body",
+          "type": "ProductCreate",
+          "optional": false
+         }
+        ],
+        "body": "ProductCreate",
+        "response": {
+         "type": "ProductRead",
+         "shape": "one"
+        },
+        "errors": [],
+        "pagination": false,
+        "filters": [],
+        "declared": false,
+        "edited": []
+       },
+       {
+        "id": "ProductController.get",
+        "operation": "get",
+        "kind": "get",
+        "group": "read",
+        "confidence": "probable",
+        "reasons": [
+         {
+          "code": "verb",
+          "verb": "get"
+         },
+         {
+          "code": "signature"
+         }
+        ],
+        "pending": false,
+        "included": true,
+        "exposed": false,
+        "method": "GET",
+        "path": "/products/{id}",
+        "status": 200,
+        "name": "getProduct",
+        "summary": "Get a product",
+        "access": "default",
+        "roles": [],
+        "parameters": [
+         {
+          "name": "id",
+          "in": "path",
+          "type": "Long",
+          "optional": false
+         }
+        ],
+        "body": null,
+        "response": {
+         "type": "ProductRead",
+         "shape": "one"
+        },
+        "errors": [
+         "notFound"
+        ],
+        "pagination": false,
+        "filters": [],
+        "declared": false,
+        "edited": []
+       },
+       {
+        "id": "ProductController.listByCategoryId",
+        "operation": "listByCategoryId",
+        "kind": "listByParent",
+        "group": "read",
+        "confidence": "review",
+        "reasons": [
+         {
+          "code": "verb",
+          "verb": "list"
+         },
+         {
+          "code": "signature"
+         },
+         {
+          "code": "missingField",
+          "field": "categoryId"
+         }
+        ],
+        "pending": true,
+        "included": true,
+        "exposed": false,
+        "method": "GET",
+        "path": "/categories/{categoryId}/products",
+        "status": 200,
+        "name": "listProductsByCategoryId",
+        "summary": "List products by category id",
+        "access": "default",
+        "roles": [],
+        "parameters": [
+         {
+          "name": "categoryId",
+          "in": "path",
+          "type": "Long",
+          "optional": false,
+          "field": "categoryId"
+         }
+        ],
+        "body": null,
+        "response": {
+         "type": "ProductRead",
+         "shape": "many"
+        },
+        "errors": [],
+        "pagination": false,
+        "filters": [
+         "categoryId"
+        ],
+        "declared": false,
+        "edited": []
+       },
+       {
+        "id": "ProductController.update",
+        "operation": "update",
+        "kind": "update",
+        "group": "update",
+        "confidence": "probable",
+        "reasons": [
+         {
+          "code": "verb",
+          "verb": "update"
+         },
+         {
+          "code": "signature"
+         }
+        ],
+        "pending": false,
+        "included": true,
+        "exposed": false,
+        "method": "PUT",
+        "path": "/products/{id}",
+        "status": 200,
+        "name": "updateProduct",
+        "summary": "Update a product",
+        "access": "default",
+        "roles": [],
+        "parameters": [
+         {
+          "name": "id",
+          "in": "path",
+          "type": "Long",
+          "optional": false
+         },
+         {
+          "name": "price",
+          "in": "body",
+          "type": "BigDecimal",
+          "optional": false
+         }
+        ],
+        "body": null,
+        "response": {
+         "type": "ProductRead",
+         "shape": "one"
+        },
+        "errors": [
+         "notFound"
+        ],
+        "pagination": false,
+        "filters": [],
+        "declared": false,
+        "edited": []
+       },
+       {
+        "id": "ProductController.delete",
+        "operation": "delete",
+        "kind": "delete",
+        "group": "delete",
+        "confidence": "probable",
+        "reasons": [
+         {
+          "code": "verb",
+          "verb": "delete"
+         },
+         {
+          "code": "signature"
+         }
+        ],
+        "pending": false,
+        "included": true,
+        "exposed": false,
+        "method": "DELETE",
+        "path": "/products/{id}",
+        "status": 204,
+        "name": "deleteProduct",
+        "summary": "Delete a product",
+        "access": "default",
+        "roles": [],
+        "parameters": [
+         {
+          "name": "id",
+          "in": "path",
+          "type": "Long",
+          "optional": false
+         }
+        ],
+        "body": null,
+        "response": {
+         "type": null,
+         "shape": "none"
+        },
+        "errors": [
+         "notFound"
+        ],
+        "pagination": false,
+        "filters": [],
+        "declared": false,
+        "edited": []
+       },
+       {
+        "id": "ProductController.archiveProduct",
+        "operation": "archiveProduct",
+        "kind": "custom",
+        "group": "custom",
+        "confidence": "none",
+        "reasons": [
+         {
+          "code": "noVerb"
+         }
+        ],
+        "pending": true,
+        "included": true,
+        "exposed": false,
+        "method": "POST",
+        "path": "/products/{id}/archive",
+        "status": 204,
+        "name": "archiveProduct",
+        "summary": "Archive product",
+        "access": "default",
+        "roles": [],
+        "parameters": [
+         {
+          "name": "id",
+          "in": "path",
+          "type": "Long",
+          "optional": false
+         }
+        ],
+        "body": null,
+        "response": {
+         "type": null,
+         "shape": "none"
+        },
+        "errors": [
+         "notFound"
+        ],
+        "pagination": false,
+        "filters": [],
+        "declared": false,
+        "edited": []
+       }
+      ]
+     }
+    ],
+    "pending": 3
+   },
+   "problems": []
+  }
+ },
+ {
+  "args": [
+   {
+    "text": "",
+    "language": "auto",
+    "contract": ""
+   },
+   {
+    "resources": {},
+    "endpoints": {}
+   }
+  ],
+  "result": {
+   "design": null,
+   "problems": []
+  }
+ }
+]
