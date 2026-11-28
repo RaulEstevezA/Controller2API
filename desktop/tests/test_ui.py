@@ -1,6 +1,8 @@
 """The window, without opening it (QT_QPA_PLATFORM=offscreen): the presentation, the three panes and the
 language."""
 
+from PySide6.QtWidgets import QPushButton
+
 from controller2api.ui.i18n import EN, ES
 
 
@@ -41,3 +43,22 @@ def test_reads_what_is_typed(window):
         "package app;\n\npublic class OrderController { public Order get(Long id) { return null; } }"
     )
     assert window.session.read["result"]["surface"]["components"][0]["name"] == "OrderController"
+
+
+def test_exposes_the_endpoints_once_the_access_is_confirmed_and_undoes_it(window):
+    window.load_example("shop")
+    session = window.session
+    assert not any(endpoint["exposed"] for endpoint in session.design["resources"][0]["endpoints"])
+    confirm = next(
+        button
+        for button in window.endpoints_pane.content.findChildren(QPushButton)
+        if button.accessibleName() == "ProductController: what the API may do"
+    )
+    confirm.click()
+    exposed = [endpoint["kind"] for endpoint in session.design["resources"][0]["endpoints"] if endpoint["exposed"]]
+    assert exposed == ["create", "get", "listByParent", "update", "delete"]
+    session.undo()
+    assert not any(endpoint["exposed"] for endpoint in session.design["resources"][0]["endpoints"])
+    session.redo()
+    window.endpoints_pane.reset_button.click()
+    assert session.edits == {"resources": {}, "endpoints": {}}

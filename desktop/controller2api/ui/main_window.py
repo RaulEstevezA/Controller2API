@@ -2,10 +2,10 @@
 side, the project pane under them at full width, and the credit. Unlike the web version, it has no links: the app
 works on its own, without going online. Mirrors web/src/App.tsx and components/layout/.
 
-The Endpoints and Project panes wait for the stages that fill them: designing the endpoints and writing the HTTP
-layer (local-data ROADMAP, phases 3 and 4)."""
+The Project pane waits for the stage that fills it: writing the HTTP layer (local-data ROADMAP, phase 4)."""
 
 from PySide6.QtCore import Qt
+from PySide6.QtGui import QKeySequence, QShortcut
 from PySide6.QtWidgets import (
     QButtonGroup,
     QFrame,
@@ -21,6 +21,7 @@ from PySide6.QtWidgets import (
 
 from ..examples import EXAMPLES, example_of
 from .controllers_pane import ControllersPane
+from .endpoints_pane import EndpointsPane
 from .i18n import MESSAGES, I18n
 from .pane import Pane
 from .session import Session
@@ -134,9 +135,10 @@ class MainWindow(QMainWindow):
         page.addWidget(intro)
 
         self.controllers_pane = ControllersPane(i18n, session)
+        self.endpoints_pane = EndpointsPane(i18n, session)
         self.panes = {
             "controllers": self.controllers_pane,
-            "endpoints": EmptyPane("endpoints"),
+            "endpoints": self.endpoints_pane,
             "project": EmptyPane("project"),
         }
         top = QSplitter(Qt.Orientation.Horizontal)
@@ -149,7 +151,7 @@ class MainWindow(QMainWindow):
         splitter.addWidget(top)
         splitter.addWidget(self.panes["project"])
         splitter.setChildrenCollapsible(False)
-        splitter.setSizes([460, 540])
+        splitter.setSizes([600, 400])
         page.addWidget(splitter, 1)
 
         # Credit at the bottom; the name opens the portfolio in the browser
@@ -160,6 +162,10 @@ class MainWindow(QMainWindow):
         self.credit.setTextFormat(Qt.TextFormat.RichText)
         page.addWidget(self.credit)
         self.setCentralWidget(central)
+
+        # Undo and redo the design with the keyboard; text fields keep their own undo
+        QShortcut(QKeySequence.StandardKey.Undo, self, session.undo)
+        QShortcut(QKeySequence.StandardKey.Redo, self, session.redo)
 
         i18n.changed.connect(self._retranslate)
         self._retranslate()

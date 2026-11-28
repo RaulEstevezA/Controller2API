@@ -59,6 +59,31 @@ def read_controllers(input_: dict) -> dict:
     }
 
 
+def design_input_of(read: dict) -> dict | None:
+    """What the design is built from, once the code is read; None while it cannot be."""
+    if read["state"] != "read" or not read["result"]["ok"] or not read["analysis"]:
+        return None
+    return {
+        "analysis": read["analysis"],
+        "http": read["http"],
+        "contract": read["contract"]["contract"] if read["contract"]["state"] == "read" else None,
+        "typeNames": [type_["name"] for type_ in read["result"]["surface"]["types"]],
+    }
+
+
+def design_of(input_: dict, edits: dict) -> dict:
+    """From the input of the Controllers pane and the user's edits to the design and its problems, as both versions
+    run it (shared case `design.designOf`)."""
+    from .core.design.design import build_design
+    from .core.design.validate import check_design
+
+    design_input = design_input_of(read_controllers(input_))
+    if design_input is None:
+        return {"design": None, "problems": []}
+    design = build_design(design_input, edits)
+    return {"design": design, "problems": check_design(design)}
+
+
 def language_of_name(name: str) -> str | None:
     """The language a file is written in, by its extension; None when its name does not say."""
     extension = name.rsplit(".", 1)[-1].lower() if "." in name else ""

@@ -19,6 +19,92 @@ def _plural(count: int, one: str, many: str) -> str:
     return one if count == 1 else many
 
 
+def _reason_en(reason: dict) -> str:
+    code = reason["code"]
+    if code == "framework":
+        return f"Inherited from {reason['base']}."
+    if code == "verb":
+        return f"Its name starts with “{reason['verb']}”."
+    if code == "signature":
+        return "Its parameters and result fit."
+    if code == "noTypes":
+        return "The code gives no types to check it: confirm it."
+    if code == "signatureMismatch":
+        return f"Its result does not fit: one of {', '.join(reason['expected'])} was expected."
+    if code == "field":
+        return f"Looks rows up by “{reason['field']}”."
+    if code == "missingField":
+        return f"The resource has no field “{reason['field']}”."
+    if code == "noVerb":
+        return "No verb recognized: it becomes an action of its own, to confirm."
+    if code == "duplicate":
+        return f"Also gets by key: {', '.join(reason['others'])}. Choose one."
+    return "CRUD2Controller's controller-contract says so."
+
+
+def _reason_es(reason: dict) -> str:
+    code = reason["code"]
+    if code == "framework":
+        return f"Heredada de {reason['base']}."
+    if code == "verb":
+        return f"Su nombre empieza por «{reason['verb']}»."
+    if code == "signature":
+        return "Sus parámetros y su resultado encajan."
+    if code == "noTypes":
+        return "El código no da tipos para comprobarla: confírmala."
+    if code == "signatureMismatch":
+        return f"Su resultado no encaja: se esperaba uno de {', '.join(reason['expected'])}."
+    if code == "field":
+        return f"Busca filas por «{reason['field']}»."
+    if code == "missingField":
+        return f"El recurso no tiene el campo «{reason['field']}»."
+    if code == "noVerb":
+        return "No se reconoce ningún verbo: pasa a ser una acción propia, que hay que confirmar."
+    if code == "duplicate":
+        return f"También lee por clave: {', '.join(reason['others'])}. Elige una."
+    return "Lo dice el controller-contract de CRUD2Controller."
+
+
+def _problem_en(problem: dict) -> str:
+    at = problem.get("endpoint") or problem["controller"]
+    p = problem.get("params", {})
+    return {
+        "duplicateRoute": lambda: f"{at}: {p.get('route')} is also the route of {p.get('other')}.",
+        "unknownPathParameter": lambda: f"{at}: the path names {{{p.get('name')}}}, which the method does not take.",
+        "missingPathParameter": lambda: f"{at}: the path lacks {{{p.get('name')}}}.",
+        "invalidPath": lambda: f"{at}: “{p.get('path')}” is not a path: it starts with / and has no spaces.",
+        "bodyWithoutPayload": lambda: f"{at}: a {p.get('method')} with a body; many clients and proxies drop it.",
+        "unusualVerb": lambda: (
+            f"{at}: the controller declares {p.get('method')}, which is unusual for a {p.get('kind')}."
+        ),
+        "nothingExposed": lambda: f"{at}: confirmed, but none of its endpoints is exposed.",
+        "ownership": lambda: (
+            f"{at}: security — whether the object of a request belongs to the caller depends on your business;"
+            " the code leaves a TODO where to check it."
+        ),
+        "publicWrite": lambda: f"{at}: security — anyone may call it, and it changes data.",
+    }[problem["code"]]()
+
+
+def _problem_es(problem: dict) -> str:
+    at = problem.get("endpoint") or problem["controller"]
+    p = problem.get("params", {})
+    return {
+        "duplicateRoute": lambda: f"{at}: {p.get('route')} es también la ruta de {p.get('other')}.",
+        "unknownPathParameter": lambda: f"{at}: la ruta nombra {{{p.get('name')}}}, que el método no recibe.",
+        "missingPathParameter": lambda: f"{at}: a la ruta le falta {{{p.get('name')}}}.",
+        "invalidPath": lambda: f"{at}: «{p.get('path')}» no es una ruta: empieza por / y no lleva espacios.",
+        "bodyWithoutPayload": lambda: f"{at}: un {p.get('method')} con cuerpo; muchos clientes y proxies lo descartan.",
+        "unusualVerb": lambda: f"{at}: el controlador declara {p.get('method')}, poco habitual para «{p.get('kind')}».",
+        "nothingExposed": lambda: f"{at}: confirmado, pero no expone ningún endpoint.",
+        "ownership": lambda: (
+            f"{at}: seguridad — si el objeto de una petición es de quien llama depende de tu negocio; el código deja"
+            " un TODO donde comprobarlo."
+        ),
+        "publicWrite": lambda: f"{at}: seguridad — cualquiera puede llamarlo, y cambia datos.",
+    }[problem["code"]]()
+
+
 LANGUAGE_NAMES = {"python": "Python", "typescript": "TypeScript", "java": "Java", "csharp": "C#", "php": "PHP"}
 
 EN = SimpleNamespace(
@@ -90,11 +176,70 @@ EN = SimpleNamespace(
         "unterminatedComment": "A comment is not closed.",
         "unknownLanguage": "The language of the code is not recognized: choose it.",
     },
-    workspace_parts={"controllers": "Controllers", "endpoints": "Endpoints", "project": "Project"},
-    empty_parts={
-        "endpoints": "Designing the endpoints of each controller is being built.",
-        "project": "The files of the HTTP layer will be shown here.",
+    status={
+        "exact": "Exact",
+        "probable": "Likely",
+        "review": "Review",
+        "conflict": "Conflict",
+        "none": "No match",
+        "manual": "Edited",
     },
+    kinds={
+        "create": "create",
+        "get": "get by key",
+        "list": "list",
+        "update": "update",
+        "delete": "delete",
+        "find": "find by field",
+        "listByParent": "list by parent",
+        "link": "link",
+        "unlink": "unlink",
+        "custom": "action of its own",
+    },
+    reason=_reason_en,
+    undo="Undo",
+    redo="Redo",
+    undo_shortcut="Undo (Ctrl/Cmd+Z)",
+    redo_shortcut="Redo (Ctrl/Cmd+Shift+Z)",
+    reset="Reset",
+    confirm="Confirm",
+    endpoints_waiting="The proposed endpoints will appear here when the controllers can be read.",
+    pending_summary=lambda count: f"{_en_number(count)} {_plural(count, 'proposal', 'proposals')} to review",
+    errors_summary=lambda count: (
+        f"{_en_number(count)} {_plural(count, 'endpoint is', 'endpoints are')} left out:"
+        f" {_plural(count, 'it has an error', 'they have errors')}"
+    ),
+    warnings_summary=lambda count: f"{_en_number(count)} {_plural(count, 'warning', 'warnings')}, security included",
+    confirm_access_of=lambda controller: f"{controller}: what the API may do",
+    base_path="Path",
+    base_path_of=lambda controller: f"Path of the routes of {controller}",
+    declared_by_controller="declared in the controller",
+    declared="Declared",
+    exposed="Exposed",
+    access_of=lambda resource: f"What the API may do with {resource}",
+    access_review=(
+        "Review what the API may do with this data: nothing of it is exposed until you confirm it. Everything the"
+        " controller offers is recommended; untick what clients must not do."
+    ),
+    groups={"read": "Read", "create": "Create", "update": "Change", "delete": "Delete"},
+    access_confirmed="Confirmed",
+    review_again="Review again",
+    confirm_access="Confirm",
+    include_endpoint=lambda name: f"Include the endpoint of “{name}”",
+    method_of=lambda name: f"Verb of “{name}”",
+    path_of=lambda name: f"Path of “{name}”",
+    kind_of=lambda name: f"What “{name}” does",
+    access_of_endpoint=lambda name: f"Who may call “{name}”",
+    roles_of=lambda name: f"Roles that may call “{name}”, separated by commas",
+    accesses={
+        "default": "Project setting",
+        "public": "Anyone",
+        "authenticated": "Authenticated",
+        "roles": "Some roles",
+    },
+    problem=_problem_en,
+    workspace_parts={"controllers": "Controllers", "endpoints": "Endpoints", "project": "Project"},
+    empty_parts={"project": "Writing the HTTP layer is being built."},
     developed_by="Developed by",
 )
 
@@ -167,11 +312,70 @@ ES = SimpleNamespace(
         "unterminatedComment": "Un comentario no está cerrado.",
         "unknownLanguage": "No se reconoce el lenguaje del código: elígelo.",
     },
-    workspace_parts={"controllers": "Controladores", "endpoints": "Endpoints", "project": "Proyecto"},
-    empty_parts={
-        "endpoints": "El diseño de los endpoints de cada controlador está en construcción.",
-        "project": "Aquí se mostrarán los archivos de la capa HTTP.",
+    status={
+        "exact": "Exacta",
+        "probable": "Probable",
+        "review": "Revisar",
+        "conflict": "Conflicto",
+        "none": "Sin coincidencia",
+        "manual": "Editada",
     },
+    kinds={
+        "create": "crear",
+        "get": "leer por clave",
+        "list": "listar",
+        "update": "cambiar",
+        "delete": "borrar",
+        "find": "buscar por campo",
+        "listByParent": "listar por padre",
+        "link": "enlazar",
+        "unlink": "desenlazar",
+        "custom": "acción propia",
+    },
+    reason=_reason_es,
+    undo="Deshacer",
+    redo="Rehacer",
+    undo_shortcut="Deshacer (Ctrl/Cmd+Z)",
+    redo_shortcut="Rehacer (Ctrl/Cmd+Shift+Z)",
+    reset="Restablecer",
+    confirm="Confirmar",
+    endpoints_waiting="Los endpoints propuestos aparecerán aquí cuando los controladores se puedan leer.",
+    pending_summary=lambda count: f"{_es_number(count)} {_plural(count, 'propuesta', 'propuestas')} para revisar",
+    errors_summary=lambda count: (
+        f"{_es_number(count)}"
+        f" {_plural(count, 'endpoint queda fuera: tiene un error', 'endpoints quedan fuera: tienen errores')}"
+    ),
+    warnings_summary=lambda count: f"{_es_number(count)} {_plural(count, 'aviso', 'avisos')}, también de seguridad",
+    confirm_access_of=lambda controller: f"{controller}: qué puede hacer la API",
+    base_path="Ruta",
+    base_path_of=lambda controller: f"Ruta de las rutas de {controller}",
+    declared_by_controller="declarada en el controlador",
+    declared="Declarada",
+    exposed="Expuesto",
+    access_of=lambda resource: f"Qué puede hacer la API con {resource}",
+    access_review=(
+        "Revisa qué puede hacer la API con estos datos: no se expone nada hasta que lo confirmes. Se recomienda todo lo"
+        " que ofrece el controlador; desmarca lo que los clientes no deban hacer."
+    ),
+    groups={"read": "Leer", "create": "Crear", "update": "Cambiar", "delete": "Borrar"},
+    access_confirmed="Confirmado",
+    review_again="Revisar de nuevo",
+    confirm_access="Confirmar",
+    include_endpoint=lambda name: f"Incluir el endpoint de «{name}»",
+    method_of=lambda name: f"Verbo de «{name}»",
+    path_of=lambda name: f"Ruta de «{name}»",
+    kind_of=lambda name: f"Qué hace «{name}»",
+    access_of_endpoint=lambda name: f"Quién puede llamar a «{name}»",
+    roles_of=lambda name: f"Roles que pueden llamar a «{name}», separados por comas",
+    accesses={
+        "default": "Ajuste del proyecto",
+        "public": "Cualquiera",
+        "authenticated": "Autenticado",
+        "roles": "Algunos roles",
+    },
+    problem=_problem_es,
+    workspace_parts={"controllers": "Controladores", "endpoints": "Endpoints", "project": "Proyecto"},
+    empty_parts={"project": "La escritura de la capa HTTP está en construcción."},
     developed_by="Desarrollado por",
 )
 

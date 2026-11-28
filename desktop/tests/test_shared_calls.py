@@ -16,6 +16,8 @@ FUNCTIONS = {
     "registry.detectLanguage": "core.importers.code.registry.detect_language_id",
     "registry.readSurface": "core.importers.code.registry.read_surface",
     "input.readControllers": "controller_input.read_controllers",
+    "design.designOf": "controller_input.design_of",
+    "words.plural": "core.analysis.words.plural",
 }
 
 FILES = sorted((SHARED_CASES / "calls").glob("*.json"))

@@ -36,3 +36,44 @@ def singular(word: str) -> str:
     if re.search(r"s$", word) and not re.search(r"(ss|us|is)$", word):
         return word[:-1]
     return word
+
+
+# Words whose plural is the same word
+SAME_PLURAL = {
+    "data",
+    "metadata",
+    "news",
+    "series",
+    "species",
+    "info",
+    "information",
+    "media",
+    "equipment",
+    "feedback",
+    "status",
+}
+
+
+def plural(word: str) -> str:
+    """A singular lower-case word in its plural form, to name the collections of an API (`category` → `categories`)."""
+    if word in SAME_PLURAL:
+        return word
+    if word == "person":
+        return "people"
+    if word == "child":
+        return "children"
+    if re.search(r"[^aeiou]y$", word):
+        return f"{word[:-1]}ies"
+    if re.search(r"(s|x|z|ch|sh)$", word):
+        return f"{word}es"
+    return f"{word}s"
+
+
+def kebab(items: list[str]) -> str:
+    """Joins words in kebab-case, as the segments of a path are written (`order lines` → `order-lines`)."""
+    return "-".join(items)
+
+
+def pascal(items: list[str]) -> str:
+    """Joins words in PascalCase (`order line` → `OrderLine`)."""
+    return "".join(word[0].upper() + word[1:] for word in items)
