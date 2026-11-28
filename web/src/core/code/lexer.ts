@@ -1,4 +1,4 @@
-/** A small configurable tokenizer for the languages CRUD2Controller reads (Python, Java, C#, PHP, TypeScript and
+/** A small configurable tokenizer for the languages Controller2API reads (Python, Java, C#, PHP, TypeScript and
  * JavaScript). It never runs anything: it only splits the text into identifiers, numbers, strings
  * and punctuation, skipping comments, so the parsers can look for declarations. */
 
