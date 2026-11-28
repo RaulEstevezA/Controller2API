@@ -1,4 +1,5 @@
-"""Dark theme with the same palette as the web version (and the portfolio), as in Mapper, Api2Class and DataCleanr."""
+"""Dark theme with the same palette as the web version (and the portfolio), as in CRUD2Controller, DB2CRUD, Mapper,
+Api2Class and DataCleanr: the tokens of personal_web_style as constants."""
 
 from pathlib import Path
 
@@ -137,6 +138,8 @@ QPushButton[lang="true"]:checked {{
     font-weight: 700;
     border-radius: 4px;
 }}
+QFrame#reviewBox {{ background: {WARNING_SOFT}; border: 1px solid {WARNING}; border-radius: 6px; }}
+QFrame#reviewBox QPushButton[link="true"] {{ color: {WARNING}; font-family: "Menlo", "Consolas", monospace; }}
 QPushButton[link="true"] {{ background: transparent; border: none; color: {ACCENT}; padding: 0; }}
 QPushButton[link="true"]:hover {{ text-decoration: underline; }}
 QComboBox, QLineEdit {{

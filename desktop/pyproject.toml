@@ -4,14 +4,13 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "controller2api"
-version = "0.1.0"
-description = "Desktop tool that turns data models into the code of a REST API you review first, locally."
+version = "0.0.0"
+description = "Desktop tool that writes the REST API of the controllers a program already has, locally."
 readme = "README_en.md"
 license = "MIT"
 authors = [{ name = "Raul Estevez" }]
 requires-python = ">=3.11"
-# PyYAML reads YAML inputs, as the yaml package does in the web version
-dependencies = ["PySide6>=6.10", "PyYAML>=6.0"]
+dependencies = ["PySide6>=6.10"]
 
 [project.optional-dependencies]
 dev = ["pytest>=9.1", "ruff>=0.17"]

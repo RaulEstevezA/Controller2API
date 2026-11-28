@@ -1,4 +1,4 @@
-"""Creates the Qt application with the Controller2API theme."""
+"""Creates the Qt application with the Controller2API theme, and runs it."""
 
 import sys
 from pathlib import Path
@@ -9,7 +9,6 @@ from PySide6.QtWidgets import QApplication
 
 from .i18n import I18n
 from .main_window import MainWindow
-from .session import Session
 from .theme import STYLESHEET
 
 
@@ -24,11 +23,7 @@ def create_app(argv: list[str] | None = None) -> tuple[QApplication, MainWindow]
     app.setWindowIcon(QIcon(str(Path(__file__).resolve().parent.parent / "assets" / "icon.svg")))
     settings = QSettings()
     i18n = I18n(settings)
-    session = Session(settings)
-    window = MainWindow(i18n, session)
-    # The work kept on this computer, when the user asked for it
-    if session.restore_saved():
-        session.set_message(i18n.t.restored)
+    window = MainWindow(i18n)
     return app, window
 
 

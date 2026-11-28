@@ -1,3 +1,4 @@
-"""Controller2API desktop: turns data models into the code of a REST API, locally. Mirrors the web version."""
+"""Controller2API desktop: the REST API of the controllers a program already has, written locally. Mirrors the web
+version."""
 
-__version__ = "0.1.0"
+__version__ = "0.0.0"
