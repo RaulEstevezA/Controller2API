@@ -12,6 +12,7 @@ import {
   type ContractRead,
   type ControllerContract,
 } from '../core/importers/contract/controllerContract.ts'
+import type { DesignInput } from '../core/design/design.ts'
 import type { LanguageId } from '../core/surface/types.ts'
 
 /** What the user gave: the code and its language, or `auto` to detect it, and the contract, if any. */
@@ -85,6 +86,17 @@ function readContract(
   if (text.trim() === '' || !language) return { state: 'empty' }
   const read = readControllerContract(text, language)
   return read.ok ? { state: 'read', contract: read.contract } : { state: 'error', error: read }
+}
+
+/** What the design is built from, once the code is read; `null` while it cannot be. */
+export function designInputOf(read: ControllersRead): DesignInput | null {
+  if (read.state !== 'read' || !read.result.ok || !read.analysis) return null
+  return {
+    analysis: read.analysis,
+    http: read.http,
+    contract: read.contract.state === 'read' ? read.contract.contract : null,
+    typeNames: read.result.surface.types.map((type) => type.name),
+  }
 }
 
 /** The language a file is written in, by its extension; `null` when its name does not say. */

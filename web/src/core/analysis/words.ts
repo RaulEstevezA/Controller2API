@@ -37,3 +37,34 @@ export function singular(word: string): string {
   if (/s$/.test(word) && !/(ss|us|is)$/.test(word)) return word.slice(0, -1)
   return word
 }
+
+/** Words whose plural is the same word. */
+const SAME_PLURAL = new Set([
+  'data',
+  'metadata',
+  'news',
+  'series',
+  'species',
+  'info',
+  'information',
+  'media',
+  'equipment',
+  'feedback',
+  'status',
+])
+
+/** A singular lower-case word in its plural form, to name the collections of an API (`category` → `categories`). */
+export function plural(word: string): string {
+  if (SAME_PLURAL.has(word)) return word
+  if (word === 'person') return 'people'
+  if (word === 'child') return 'children'
+  if (/[^aeiou]y$/.test(word)) return `${word.slice(0, -1)}ies`
+  if (/(s|x|z|ch|sh)$/.test(word)) return `${word}es`
+  return `${word}s`
+}
+
+/** Joins words in kebab-case, as the segments of a path are written (`order lines` → `order-lines`). */
+export const kebab = (list: string[]) => list.join('-')
+
+/** Joins words in PascalCase (`order line` → `OrderLine`). */
+export const pascal = (list: string[]) => list.map((word) => word[0].toUpperCase() + word.slice(1)).join('')
