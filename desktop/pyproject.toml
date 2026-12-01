@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "controller2api"
-version = "0.0.0"
+version = "0.1.0"
 description = "Desktop tool that writes the REST API of the controllers a program already has, locally."
 readme = "README_en.md"
 license = "MIT"
