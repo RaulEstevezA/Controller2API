@@ -10,6 +10,8 @@ import sys
 import tomllib
 from pathlib import Path
 
+from PyInstaller.utils.hooks import collect_submodules
+
 HERE = Path(SPECPATH)
 ROOT = HERE.parent
 VERSION = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["project"]["version"]
@@ -50,8 +52,9 @@ analysis = Analysis(
         (str(ROOT / "controller2api" / "examples.json"), "controller2api"),
         (str(ROOT / "controller2api" / "core" / "surface" / "vocabularies.json"), "controller2api/core/surface"),
     ],
-    # The window icon is an SVG: Qt loads it through the QtSvg image plugin
-    hiddenimports=["PySide6.QtSvg"],
+    # The window icon is an SVG: Qt loads it through the QtSvg image plugin. The writer of each framework is
+    # loaded by its name when it is first used (core/generate/registry.py), so PyInstaller cannot see it imported
+    hiddenimports=["PySide6.QtSvg", *collect_submodules("controller2api.core.generate")],
     excludes=EXCLUDED,
 )
 analysis.binaries = [b for b in analysis.binaries if not UNUSED_QT.search(b[0])]
