@@ -1,8 +1,6 @@
 """Main window: the presentation card (with the language switcher), the controllers and endpoints panes side by
 side, the project pane under them at full width, and the credit. Unlike the web version, it has no links: the app
-works on its own, without going online. Mirrors web/src/App.tsx and components/layout/.
-
-The Project pane waits for the stage that fills it: writing the HTTP layer (local-data ROADMAP, phase 4)."""
+works on its own, without going online. Mirrors web/src/App.tsx and components/layout/."""
 
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QKeySequence, QShortcut
@@ -23,7 +21,7 @@ from ..examples import EXAMPLES, example_of
 from .controllers_pane import ControllersPane
 from .endpoints_pane import EndpointsPane
 from .i18n import MESSAGES, I18n
-from .pane import Pane
+from .project_pane import ProjectPane
 from .session import Session
 from .theme import ACCENT
 
@@ -58,25 +56,6 @@ class LanguageSwitcher(QWidget):
     def _sync(self) -> None:
         self._buttons[self._i18n.language].setChecked(True)
         self.setAccessibleName(self._i18n.t.language_label)
-
-
-class EmptyPane(Pane):
-    """A workspace pane that says what it will show."""
-
-    def __init__(self, part: str):
-        super().__init__()
-        self.part = part
-        self.message = QLabel()
-        self.message.setProperty("role", "muted")
-        self.message.setWordWrap(True)
-        self.message.setAlignment(Qt.AlignmentFlag.AlignTop | Qt.AlignmentFlag.AlignLeft)
-        self.message.setContentsMargins(16, 16, 16, 16)
-        self.body.addWidget(self.message, 1)
-
-    def retranslate(self, t) -> None:
-        """The pane's texts in the current language."""
-        self.title.setText(t.workspace_parts[self.part])
-        self.message.setText(t.empty_parts[self.part])
 
 
 class MainWindow(QMainWindow):
@@ -136,10 +115,11 @@ class MainWindow(QMainWindow):
 
         self.controllers_pane = ControllersPane(i18n, session)
         self.endpoints_pane = EndpointsPane(i18n, session)
+        self.project_pane = ProjectPane(i18n, session)
         self.panes = {
             "controllers": self.controllers_pane,
             "endpoints": self.endpoints_pane,
-            "project": EmptyPane("project"),
+            "project": self.project_pane,
         }
         top = QSplitter(Qt.Orientation.Horizontal)
         top.addWidget(self.panes["controllers"])
@@ -188,8 +168,5 @@ class MainWindow(QMainWindow):
         for example_id, button in self._example_buttons.items():
             button.setText(t.examples[example_id])
             button.setToolTip(t.example_descriptions[example_id])
-        for pane in self.panes.values():
-            if isinstance(pane, EmptyPane):
-                pane.retranslate(t)
         link = f'<a href="{PORTFOLIO_URL}" style="color: {ACCENT}; text-decoration: none;">Raúl Estévez</a>'
         self.credit.setText(f"{t.developed_by} {link}")
