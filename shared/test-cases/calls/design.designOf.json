@@ -2879,5 +2879,163 @@
    },
    "problems": []
   }
+ },
+ {
+  "args": [
+   {
+    "text": "package app;\n\npublic record ProductUpdate(String name) {}\npublic record ProductRead(long id, String name) {}\n\npublic class ProductController {\n    public ProductRead update(long id, ProductUpdate changes, int version) { return null; }\n    public void delete(long id, int version) {}\n}",
+    "language": "java",
+    "contract": ""
+   },
+   {
+    "resources": {},
+    "endpoints": {}
+   }
+  ],
+  "result": {
+   "design": {
+    "resources": [
+     {
+      "controller": "ProductController",
+      "resource": "Product",
+      "base": "/products",
+      "baseDeclared": false,
+      "access": {
+       "available": [
+        "update",
+        "delete"
+       ],
+       "recommended": {
+        "read": false,
+        "create": false,
+        "update": true,
+        "delete": true
+       },
+       "allowed": {
+        "read": false,
+        "create": false,
+        "update": true,
+        "delete": true
+       },
+       "confirmed": false
+      },
+      "endpoints": [
+       {
+        "id": "ProductController.update",
+        "operation": "update",
+        "kind": "update",
+        "group": "update",
+        "confidence": "probable",
+        "reasons": [
+         {
+          "code": "verb",
+          "verb": "update"
+         },
+         {
+          "code": "signature"
+         }
+        ],
+        "pending": false,
+        "included": true,
+        "exposed": false,
+        "method": "PUT",
+        "path": "/products/{id}",
+        "status": 200,
+        "name": "updateProduct",
+        "summary": "Update a product",
+        "access": "default",
+        "roles": [],
+        "parameters": [
+         {
+          "name": "id",
+          "in": "path",
+          "type": "long",
+          "optional": false
+         },
+         {
+          "name": "changes",
+          "in": "body",
+          "type": "ProductUpdate",
+          "optional": false
+         },
+         {
+          "name": "version",
+          "in": "query",
+          "type": "int",
+          "optional": false
+         }
+        ],
+        "body": "ProductUpdate",
+        "response": {
+         "type": "ProductRead",
+         "shape": "one"
+        },
+        "errors": [
+         "notFound"
+        ],
+        "pagination": false,
+        "filters": [],
+        "declared": false,
+        "edited": []
+       },
+       {
+        "id": "ProductController.delete",
+        "operation": "delete",
+        "kind": "delete",
+        "group": "delete",
+        "confidence": "probable",
+        "reasons": [
+         {
+          "code": "verb",
+          "verb": "delete"
+         },
+         {
+          "code": "signature"
+         }
+        ],
+        "pending": false,
+        "included": true,
+        "exposed": false,
+        "method": "DELETE",
+        "path": "/products/{id}",
+        "status": 204,
+        "name": "deleteProduct",
+        "summary": "Delete a product",
+        "access": "default",
+        "roles": [],
+        "parameters": [
+         {
+          "name": "id",
+          "in": "path",
+          "type": "long",
+          "optional": false
+         },
+         {
+          "name": "version",
+          "in": "query",
+          "type": "int",
+          "optional": false
+         }
+        ],
+        "body": null,
+        "response": {
+         "type": null,
+         "shape": "none"
+        },
+        "errors": [
+         "notFound"
+        ],
+        "pagination": false,
+        "filters": [],
+        "declared": false,
+        "edited": []
+       }
+      ]
+     }
+    ],
+    "pending": 1
+   },
+   "problems": []
+  }
  }
 ]

@@ -45,6 +45,27 @@ describe('buildDesign', () => {
     expect(create.errors).toEqual([])
   })
 
+  it('keeps a version out of the key, and in the query beside a body', () => {
+    const text = [
+      'package app;',
+      '',
+      'public record ProductUpdate(String name) {}',
+      'public record ProductRead(long id, String name) {}',
+      '',
+      'public class ProductController {',
+      '    public ProductRead update(long id, ProductUpdate changes, int version) { return null; }',
+      '    public void delete(long id, int version) {}',
+      '}',
+    ].join('\n')
+    const input = designInputOf(readControllers({ text, language: 'java', contract: '' }))!
+    const endpoints = buildDesign(input, NO_EDITS).resources[0].endpoints
+    expect(endpoints.map((endpoint) => `${endpoint.method} ${endpoint.path}`)).toEqual(['PUT /products/{id}', 'DELETE /products/{id}'])
+    expect(endpoints.map((endpoint) => endpoint.parameters.find((parameter) => parameter.name === 'version')?.in)).toEqual([
+      'query',
+      'query',
+    ])
+  })
+
   it('puts every part of a composite key in the path', () => {
     const text = [
       'package app;',

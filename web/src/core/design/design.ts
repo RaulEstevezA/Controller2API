@@ -199,7 +199,16 @@ const keyNamed = (name: string) => /(^|\s)(id|key|pk)$/.test(words(name).join(' 
  * The role of each parameter: the contract's while the kind is the contract's, or read from the kind of the
  * operation and the types, as CRUD2Controller does. An action's first parameter named like a key goes in its path.
  */
-function rolesOf(operation: OperationAnalysis, kind: OperationKind, typeNames: Set<string>, listed: { role: Role }[] | null): Role[] {
+/** Names of a value that guards a change against a concurrent one: it travels beside the key, never in it. */
+const VERSION_NAMES = new Set(['version', 'expected version', 'row version', 'etag', 'e tag', 'revision', 'if match'])
+
+function rolesOf(
+  operation: OperationAnalysis,
+  kind: OperationKind,
+  typeNames: Set<string>,
+  listed: { role: Role }[] | null,
+  keyFields: string[] | null,
+): Role[] {
   const roles: Role[] =
     listed && listed.length === operation.operation.parameters.length
       ? listed.map((parameter) => parameter.role)
@@ -214,10 +223,16 @@ function rolesOf(operation: OperationAnalysis, kind: OperationKind, typeNames: S
   if (kind === 'custom' && roles[0] === 'other' && operation.operation.parameters[0] && keyNamed(operation.operation.parameters[0].name))
     roles[0] = 'key'
   // A composite key (`orderId, line`): the values right after the key of a get or a delete are part of it, and so
-  // are the ones between the key and the body of an update (`update(orderId, line, changes)`)
+  // are the ones between the key and the body of an update (`update(orderId, line, changes)`). The contract's key
+  // says which when it has one; else any value but a version (`delete(id, version)`) is
   const start = roles.indexOf('key') + 1
   const end = kind === 'update' ? roles.indexOf('body', start) : kind === 'get' || kind === 'delete' ? roles.length : -1
-  if (start > 0 && end > start && roles.slice(start, end).every((role) => role === 'other')) roles.fill('key', start, end)
+  const said = (name: string) => words(name).join(' ')
+  const partOfKey = (name: string) =>
+    keyFields && keyFields.length > 0 ? keyFields.some((field) => said(field) === said(name)) : !VERSION_NAMES.has(said(name))
+  if (start > 0 && end > start)
+    for (let index = start; index < end; index++)
+      if (roles[index] === 'other' && partOfKey(operation.operation.parameters[index].name)) roles[index] = 'key'
   return roles
 }
 
@@ -371,13 +386,17 @@ function propose(
       .find((item) => item.name === controller)
       ?.operations.find((item) => item.name === operation.operation.name) ?? null
   // The contract's roles hold for the contract's kind
-  const roles = rolesOf(operation, kind, new Set(input.typeNames), listed && listed.kind === kind ? listed.parameters : null)
+  const keyFields = input.contract?.controllers.find((item) => item.name === controller)?.key?.fields ?? null
+  const roles = rolesOf(operation, kind, new Set(input.typeNames), listed && listed.kind === kind ? listed.parameters : null, keyFields)
   const resourceName = resource ?? controller.replace(/Controller$/, '')
   const parameters: EndpointParameter[] = []
   let body: string | null = null
   const by = kind === operation.kind ? (operation.by ?? []) : []
   let filterIndex = 0
   const read = ['get', 'list', 'find', 'listByParent'].includes(kind)
+  // A value beside a body of a type (`update(id, changes, version)`) cannot share its JSON object, and a DELETE has no
+  // body: those values are query values
+  const typedBody = roles.some((role, index) => role === 'body' && operation.operation.parameters[index].type !== null)
   for (const [index, parameter] of operation.operation.parameters.entries()) {
     const role = roles[index]
     const type = parameter.typeText || null
@@ -397,7 +416,7 @@ function propose(
     } else if (role === 'body' && body === null && parameter.type) {
       body = simple(parameter.type.name)
       parameters.push({ name: parameter.name, in: 'body', type, optional: false })
-    } else parameters.push({ name: parameter.name, in: read ? 'query' : 'body', type, optional })
+    } else parameters.push({ name: parameter.name, in: read || typedBody || kind === 'delete' ? 'query' : 'body', type, optional })
   }
   const keys = parameters.filter((parameter) => parameter.in === 'path' && parameter.field === undefined)
   const lookups = parameters.filter((parameter) => parameter.in === 'path' && parameter.field !== undefined)

@@ -55,7 +55,13 @@ def _key_named(name: str) -> bool:
     return re.search(r"(^|\s)(id|key|pk)$", " ".join(words(name))) is not None
 
 
-def _roles_of(operation: dict, kind: str, type_names: set[str], listed: list[dict] | None) -> list[str]:
+# Names of a value that guards a change against a concurrent one: it travels beside the key, never in it
+_VERSION_NAMES = {"version", "expected version", "row version", "etag", "e tag", "revision", "if match"}
+
+
+def _roles_of(
+    operation: dict, kind: str, type_names: set[str], listed: list[dict] | None, key_fields: list[str] | None
+) -> list[str]:
     """The role of each parameter: the contract's while the kind is the contract's, or read from the kind and types."""
     parameters = operation["operation"]["parameters"]
     if listed is not None and len(listed) == len(parameters):
@@ -77,14 +83,26 @@ def _roles_of(operation: dict, kind: str, type_names: set[str], listed: list[dic
     if kind == "custom" and roles and roles[0] == "other" and parameters and _key_named(parameters[0]["name"]):
         roles[0] = "key"
     # A composite key (`orderId, line`): the values right after the key of a get or a delete are part of it, and so
-    # are the ones between the key and the body of an update (`update(orderId, line, changes)`)
+    # are the ones between the key and the body of an update (`update(orderId, line, changes)`). The contract's key
+    # says which when it has one; else any value but a version (`delete(id, version)`) is
     start = roles.index("key") + 1 if "key" in roles else 0
     if kind == "update":
         end = roles.index("body", start) if "body" in roles[start:] else -1
     else:
         end = len(roles) if kind in ("get", "delete") else -1
-    if start > 0 and end > start and all(role == "other" for role in roles[start:end]):
-        roles[start:end] = ["key"] * (end - start)
+
+    def said(name: str) -> str:
+        return " ".join(words(name))
+
+    def part_of_key(name: str) -> bool:
+        if key_fields:
+            return any(said(field) == said(name) for field in key_fields)
+        return said(name) not in _VERSION_NAMES
+
+    if start > 0 and end > start:
+        for index in range(start, end):
+            if roles[index] == "other" and part_of_key(parameters[index]["name"]):
+                roles[index] = "key"
     return roles
 
 
@@ -198,12 +216,18 @@ def _propose(
     kind = edit.get("kind", operation["kind"])
     contract = input_["contract"]
     listed = None
+    key_fields = None
     if contract:
         controller_listed = next((item for item in contract["controllers"] if item["name"] == controller), None)
         if controller_listed:
             listed = next((item for item in controller_listed["operations"] if item["name"] == name), None)
+            key_fields = (controller_listed.get("key") or {}).get("fields")
     roles = _roles_of(
-        operation, kind, set(input_["typeNames"]), listed["parameters"] if listed and listed["kind"] == kind else None
+        operation,
+        kind,
+        set(input_["typeNames"]),
+        listed["parameters"] if listed and listed["kind"] == kind else None,
+        key_fields,
     )
     resource_name = resource if resource is not None else re.sub(r"Controller$", "", controller)
     parameters: list[dict] = []
@@ -211,6 +235,11 @@ def _propose(
     by = operation.get("by", []) if kind == operation["kind"] else []
     filter_index = 0
     read = kind in READS
+    # A value beside a body of a type (`update(id, changes, version)`) cannot share its JSON object, and a DELETE has no
+    # body: those values are query values
+    typed_body = any(
+        role == "body" and operation["operation"]["parameters"][index]["type"] for index, role in enumerate(roles)
+    )
     for index, parameter in enumerate(operation["operation"]["parameters"]):
         role = roles[index]
         type_ = parameter["typeText"] or None
@@ -237,7 +266,12 @@ def _propose(
             parameters.append({"name": parameter["name"], "in": "body", "type": type_, "optional": False})
         else:
             parameters.append(
-                {"name": parameter["name"], "in": "query" if read else "body", "type": type_, "optional": optional}
+                {
+                    "name": parameter["name"],
+                    "in": "query" if read or typed_body or kind == "delete" else "body",
+                    "type": type_,
+                    "optional": optional,
+                }
             )
     keys = [parameter for parameter in parameters if parameter["in"] == "path" and "field" not in parameter]
     lookups = [parameter for parameter in parameters if parameter["in"] == "path" and "field" in parameter]
