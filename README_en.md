@@ -2,14 +2,13 @@
 
 Controller2API creates the REST API of the controllers a program already has. You review every endpoint before it is written, and it writes only the HTTP layer: routes, the translation of errors into status codes, authentication, validation, tests and the OpenAPI contract. Everything happens on your side, in the browser: what you paste or open is not sent anywhere, and the code is read, never run.
 
-> [!IMPORTANT]
-> Controller2API is being rebuilt for this role and does not read or write anything yet. Until November 2026 it turned data models into whole projects; that work now belongs to [DB2CRUD](https://github.com/RaulEstevezA/DB2CRUD) and [CRUD2Controller](https://github.com/RaulEstevezA/CRUD2Controller). This page describes what it is being built to do.
+It is the last tool of a suite: [DB2CRUD](https://github.com/RaulEstevezA/DB2CRUD) writes the data access, [CRUD2Controller](https://github.com/RaulEstevezA/CRUD2Controller) the controllers over it, and Controller2API their REST API. It also takes controllers written by hand.
 
 ```text
 Paste or open the controllers  →  Review the proposed endpoints  →  Choose the framework and options  →  Download the HTTP layer
 ```
 
-## What it will do
+## What it does
 
 1. **Reads controllers**, written by hand or by CRUD2Controller, in Python, Java, PHP, C# or TypeScript. The `controller-contract.json` CRUD2Controller writes is read as it is; hand-written code gets a confidence state and a reason for each operation.
 2. **Proposes the endpoints**: one per operation (`GET /products`, `GET /products/{id}`, `POST`, `PUT`, `PATCH`, `DELETE`), and operations that are not CRUD as actions (`POST /orders/{id}/archive`).
@@ -27,7 +26,14 @@ Paste or open the controllers  →  Review the proposed endpoints  →  Choose t
 | C# | ASP.NET Core |
 | TypeScript | Express, NestJS |
 
-A framework is only offered for controllers of its own language, and a combination is only marked as verified after a generated project has been built, run and called in Docker ([docs/verification.md](./docs/verification.md)).
+A framework is only offered for controllers of its own language, and a combination is only marked as verified after a generated project has been built, tested, started and scanned in Docker ([docs/verification.md](./docs/verification.md)). Today every framework is verified with every authentication (none, API key, JWT with roles) and every validation level, and the whole chain DB2CRUD → CRUD2Controller → Controller2API with each framework.
+
+What you download:
+
+- The HTTP layer, next to your controllers, and the minimal application of the framework if you do not have one yet.
+- `openapi.json` (OpenAPI 3.1), describing exactly what is exposed.
+- The tests of the layer, over a fake controller: they need neither your services nor a database.
+- `HTTP-LAYER.md`: what was written, what is left to you (each `TODO`) and the security that depends on your business or on where the API runs.
 
 Generated code is written in English. It is a starting point to review, not the promise of a production-ready service.
 

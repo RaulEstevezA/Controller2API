@@ -2,14 +2,13 @@
 
 Controller2API crea la API REST de los controladores que ya tiene un programa. Revisas cada endpoint antes de que se escriba, y escribe solo la capa HTTP: rutas, la traducción de errores a códigos de estado, autenticación, validación, pruebas y el contrato OpenAPI. Todo ocurre en tu lado, en el navegador: lo que pegas o abres no se envía a ningún sitio, y el código se lee, nunca se ejecuta.
 
-> [!IMPORTANT]
-> Controller2API se está reconstruyendo para este papel y todavía no lee ni escribe nada. Hasta noviembre de 2026 convertía modelos de datos en proyectos completos; ese trabajo es ahora de [DB2CRUD](https://github.com/RaulEstevezA/DB2CRUD) y [CRUD2Controller](https://github.com/RaulEstevezA/CRUD2Controller). Esta página describe lo que se está construyendo.
+Es la última herramienta de una serie: [DB2CRUD](https://github.com/RaulEstevezA/DB2CRUD) escribe el acceso a datos, [CRUD2Controller](https://github.com/RaulEstevezA/CRUD2Controller) los controladores sobre él, y Controller2API su API REST. También acepta controladores escritos a mano.
 
 ```text
 Pegar o abrir los controladores  →  Revisar los endpoints propuestos  →  Elegir el framework y las opciones  →  Descargar la capa HTTP
 ```
 
-## Qué hará
+## Qué hace
 
 1. **Lee controladores**, escritos a mano o por CRUD2Controller, en Python, Java, PHP, C# o TypeScript. El `controller-contract.json` que escribe CRUD2Controller se toma tal cual; el código escrito a mano recibe un estado de confianza y un motivo en cada operación.
 2. **Propone los endpoints**: uno por operación (`GET /products`, `GET /products/{id}`, `POST`, `PUT`, `PATCH`, `DELETE`), y las operaciones que no son CRUD como acciones (`POST /orders/{id}/archive`).
@@ -27,7 +26,14 @@ Pegar o abrir los controladores  →  Revisar los endpoints propuestos  →  Ele
 | C# | ASP.NET Core |
 | TypeScript | Express, NestJS |
 
-Solo se ofrece un framework para controladores de su propio lenguaje, y una combinación solo aparece como verificada después de compilar, arrancar y llamar a un proyecto generado en Docker ([docs/verification.md](./docs/verification.md)).
+Solo se ofrece un framework para controladores de su propio lenguaje, y una combinación solo aparece como verificada después de compilar, probar, arrancar y escanear un proyecto generado en Docker ([docs/verification.md](./docs/verification.md)). Hoy están verificados todos los frameworks con cada autenticación (ninguna, clave de API, JWT con roles) y cada nivel de validación, y la cadena completa DB2CRUD → CRUD2Controller → Controller2API con cada framework.
+
+Lo que descargas:
+
+- La capa HTTP, junto a tus controladores, y la aplicación mínima del framework si aún no la tienes.
+- `openapi.json` (OpenAPI 3.1), que describe exactamente lo que se expone.
+- Las pruebas de la capa, sobre un controlador falso: no necesitan tus servicios ni una base de datos.
+- `HTTP-LAYER.md`: qué se ha escrito, qué te queda (cada `TODO`) y la seguridad que depende de tu negocio o de dónde se despliegue la API.
 
 El código generado se escribe en inglés. Es un punto de partida que hay que revisar, no la promesa de un servicio listo para producción.
 
