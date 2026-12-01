@@ -11,6 +11,7 @@ import type { OperationKind, Reason } from '../core/analysis/operations.ts'
 import type { ReadErrorCode } from '../core/code/reader.ts'
 import type { AccessGroup, EndpointAccess } from '../core/design/design.ts'
 import type { Problem } from '../core/design/validate.ts'
+import type { AuthChoice, FrameworkId, ValidationChoice } from '../core/generate/settings.ts'
 import type { LanguageId } from '../core/surface/types.ts'
 import type { ExampleId } from '../examples/index.ts'
 
@@ -203,9 +204,49 @@ const en = {
   pendingCount: (count: number) => `${en$(count)} ${plural(count, 'item', 'items')} to review`,
   hasError: 'Something cannot be read',
   workspaceParts: { controllers: 'Controllers', endpoints: 'Endpoints', project: 'Project' } satisfies Record<WorkspacePart, string>,
-  emptyParts: {
-    project: 'Writing the HTTP layer is being built.',
-  } satisfies Record<Extract<WorkspacePart, 'project'>, string>,
+  projectEmpty: 'The HTTP layer appears here once the controllers are read.',
+  nothingToWrite: 'Nothing to write yet: confirm the access of a resource in the Endpoints pane.',
+  todoCount: (count: number) => `${en$(count)} ${plural(count, 'TODO', 'TODOs')} to complete`,
+  copy: 'Copy',
+  copied: 'Copied',
+  downloadFile: 'Download file',
+  downloadZip: (count: number) => `Download .zip (${en$(count)} ${plural(count, 'file', 'files')})`,
+  settingsLabel: 'Settings of the HTTP layer',
+  frameworkLabel: 'Framework',
+  noLanguage: 'Read the controllers first',
+  frameworks: {
+    fastapi: 'FastAPI',
+    djangoRest: 'Django REST framework',
+    springBoot: 'Spring Boot',
+    laravel: 'Laravel',
+    symfony: 'Symfony',
+    aspnetCore: 'ASP.NET Core',
+    express: 'Express',
+    nestjs: 'NestJS',
+  } satisfies Record<FrameworkId, string>,
+  hasAppLabel: (framework: string) => `Do you already have a ${framework} application?`,
+  hasAppYes: 'Yes: only the HTTP layer',
+  hasAppNo: 'No: also the minimal application',
+  hasAppNotice: 'Only the files of the HTTP layer are written. HTTP-LAYER.md says what to add to your application.',
+  noAppNotice: 'The minimal application of the framework is written too, to start it. Nothing of the controllers or of their services.',
+  authLabel: 'Authentication',
+  auths: { none: 'None', apiKey: 'API key', jwt: 'JWT with roles' } satisfies Record<AuthChoice, string>,
+  validationLabel: 'Validation',
+  validations: {
+    http: 'HTTP only (recommended)',
+    rules: 'HTTP and the rules of the DTO',
+    none: 'None: the controller checks it all',
+  } satisfies Record<ValidationChoice, string>,
+  defaultAccessLabel: 'Who may call by default',
+  noAuthNotice: 'Without authentication every endpoint is public: anyone may call them.',
+  keyRolesNotice: 'An API key carries no roles: the endpoints for some roles take any valid key. Choose JWT to tell roles apart.',
+  ownershipNotice: (count: number) =>
+    `${en$(count)} ${plural(count, 'endpoint chooses', 'endpoints choose')} an object by a key in the path: whether it belongs to the caller depends on your business. The code says TODO(security) where to check it.`,
+  notDoneNotice: 'Not done here: HTTPS, rate limiting, user management and issuing tokens. They depend on where the API runs.',
+  verified: 'Verified: these settings build and pass their tests in Docker.',
+  notVerified: 'Not verified yet: these settings have not passed the tests in Docker.',
+  fileLabel: (path: string) => `Content of ${path}`,
+  fileTreeLabel: 'Generated files',
 }
 
 export type Messages = typeof en
@@ -385,9 +426,51 @@ const es: Messages = {
   pendingCount: (count: number) => `${es$(count)} ${plural(count, 'elemento', 'elementos')} para revisar`,
   hasError: 'Hay algo que no se puede leer',
   workspaceParts: { controllers: 'Controladores', endpoints: 'Endpoints', project: 'Proyecto' },
-  emptyParts: {
-    project: 'La escritura de la capa HTTP está en construcción.',
+  projectEmpty: 'La capa HTTP aparece aquí cuando se leen los controladores.',
+  nothingToWrite: 'Aún no hay nada que escribir: confirma el acceso de un recurso en el panel Endpoints.',
+  todoCount: (count) => `${es$(count)} ${plural(count, 'TODO', 'TODO')} por completar`,
+  copy: 'Copiar',
+  copied: 'Copiado',
+  downloadFile: 'Descargar archivo',
+  downloadZip: (count) => `Descargar .zip (${es$(count)} ${plural(count, 'archivo', 'archivos')})`,
+  settingsLabel: 'Ajustes de la capa HTTP',
+  frameworkLabel: 'Framework',
+  noLanguage: 'Lee antes los controladores',
+  frameworks: {
+    fastapi: 'FastAPI',
+    djangoRest: 'Django REST framework',
+    springBoot: 'Spring Boot',
+    laravel: 'Laravel',
+    symfony: 'Symfony',
+    aspnetCore: 'ASP.NET Core',
+    express: 'Express',
+    nestjs: 'NestJS',
   },
+  hasAppLabel: (framework) => `¿Ya tienes una aplicación ${framework}?`,
+  hasAppYes: 'Sí: solo la capa HTTP',
+  hasAppNo: 'No: también la aplicación mínima',
+  hasAppNotice: 'Solo se escriben los archivos de la capa HTTP. HTTP-LAYER.md dice qué añadir a tu aplicación.',
+  noAppNotice: 'También se escribe la aplicación mínima del framework, para arrancarla. Nada de los controladores ni de sus servicios.',
+  authLabel: 'Autenticación',
+  auths: { none: 'Ninguna', apiKey: 'Clave de API', jwt: 'JWT con roles' },
+  validationLabel: 'Validación',
+  validations: {
+    http: 'Solo HTTP (recomendada)',
+    rules: 'HTTP y reglas del DTO',
+    none: 'Ninguna: todo lo valida el controlador',
+  },
+  defaultAccessLabel: 'Quién llama por defecto',
+  noAuthNotice: 'Sin autenticación todos los endpoints son públicos: cualquiera puede llamarlos.',
+  keyRolesNotice:
+    'Una clave de API no lleva roles: los endpoints para algunos roles aceptan cualquier clave válida. Elige JWT para distinguir roles.',
+  ownershipNotice: (count) =>
+    `${es$(count)} ${plural(count, 'endpoint elige', 'endpoints eligen')} un objeto por una clave de la ruta: si es de quien llama depende de tu negocio. El código marca con TODO(security) dónde comprobarlo.`,
+  notDoneNotice:
+    'Aquí no se hace: HTTPS, límite de peticiones, gestión de usuarios ni emisión de tokens. Dependen de dónde se despliegue la API.',
+  verified: 'Verificado: con estos ajustes compila y pasa sus pruebas en Docker.',
+  notVerified: 'Aún sin verificar: estos ajustes no han pasado las pruebas en Docker.',
+  fileLabel: (path) => `Contenido de ${path}`,
+  fileTreeLabel: 'Archivos generados',
 }
 
 export const messages: Record<Language, Messages> = { en, es }
