@@ -116,19 +116,21 @@ def _action_of(operation: str, resource: str | None) -> str:
 
 def _summary_of(kind: str, resource: str, by: list[str], operation: str) -> str:
     resource_words = words(resource)
-    one = " ".join(resource_words)
-    many = " ".join([*resource_words[:-1], plural(singular(resource_words[-1] if resource_words else one))])
+    noun = " ".join(resource_words)
+    # The article by the first letter: what a word sounds like is not known, so "an" goes before a vowel
+    one = f"{'an' if noun[:1].lower() in 'aeiou' and noun else 'a'} {noun}"
+    many = " ".join([*resource_words[:-1], plural(singular(resource_words[-1] if resource_words else noun))])
     fields = " and ".join(" ".join(words(field)) for field in by)
     said = {
-        "get": f"Get a {one}",
+        "get": f"Get {one}",
         "list": f"List {many}",
-        "find": f"Find a {one} by {fields}",
+        "find": f"Find {one} by {fields}",
         "listByParent": f"List {many} by {fields}",
-        "create": f"Create a {one}",
-        "update": f"Update a {one}",
-        "delete": f"Delete a {one}",
-        "link": f"Link a {one}",
-        "unlink": f"Unlink a {one}",
+        "create": f"Create {one}",
+        "update": f"Update {one}",
+        "delete": f"Delete {one}",
+        "link": f"Link {one}",
+        "unlink": f"Unlink {one}",
     }.get(kind)
     if said is not None:
         return said
@@ -207,7 +209,9 @@ def _propose(
         if role == "key":
             parameters.append({"name": parameter["name"], "in": "path", "type": type_, "optional": False})
         elif role == "paging":
-            parameters.append({"name": parameter["name"], "in": "query", "type": type_, "optional": True})
+            parameters.append(
+                {"name": parameter["name"], "in": "query", "type": type_, "optional": True, "paging": True}
+            )
         elif role == "filter":
             field = None
             if listed and index < len(listed["parameters"]):

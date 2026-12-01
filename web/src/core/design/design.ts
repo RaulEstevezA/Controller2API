@@ -44,6 +44,8 @@ export interface EndpointParameter {
   optional: boolean
   /** For a lookup, the field of the resource it goes by */
   field?: string
+  /** It pages a list (`offset`, `limit`, `page`…): the API may leave it out */
+  paging?: true
 }
 
 export interface Endpoint {
@@ -256,28 +258,30 @@ function actionOf(operation: string, resource: string | null): string {
 
 /** What each kind does, in one line for the documentation. */
 function summaryOf(kind: OperationKind, resource: string, by: string[], operation: string): string {
-  const one = words(resource).join(' ')
-  const many = [...words(resource).slice(0, -1), plural(singular(words(resource).at(-1) ?? one))].join(' ')
+  const noun = words(resource).join(' ')
+  // The article by the first letter: what a word sounds like is not known, so 'an' goes before a vowel
+  const one = `${/^[aeiou]/i.test(noun) ? 'an' : 'a'} ${noun}`
+  const many = [...words(resource).slice(0, -1), plural(singular(words(resource).at(-1) ?? noun))].join(' ')
   const fields = by.map((field) => words(field).join(' ')).join(' and ')
   switch (kind) {
     case 'get':
-      return `Get a ${one}`
+      return `Get ${one}`
     case 'list':
       return `List ${many}`
     case 'find':
-      return `Find a ${one} by ${fields}`
+      return `Find ${one} by ${fields}`
     case 'listByParent':
       return `List ${many} by ${fields}`
     case 'create':
-      return `Create a ${one}`
+      return `Create ${one}`
     case 'update':
-      return `Update a ${one}`
+      return `Update ${one}`
     case 'delete':
-      return `Delete a ${one}`
+      return `Delete ${one}`
     case 'link':
-      return `Link a ${one}`
+      return `Link ${one}`
     case 'unlink':
-      return `Unlink a ${one}`
+      return `Unlink ${one}`
     default: {
       const said = operationWords(operation).join(' ')
       return `${said[0].toUpperCase()}${said.slice(1)}`
@@ -374,7 +378,7 @@ function propose(
     const type = parameter.typeText || null
     const optional = parameter.default !== undefined || parameter.optional === true
     if (role === 'key') parameters.push({ name: parameter.name, in: 'path', type, optional: false })
-    else if (role === 'paging') parameters.push({ name: parameter.name, in: 'query', type, optional: true })
+    else if (role === 'paging') parameters.push({ name: parameter.name, in: 'query', type, optional: true, paging: true })
     else if (role === 'filter') {
       const field = listed?.parameters[index]?.field ?? by[filterIndex] ?? parameter.name
       filterIndex++
