@@ -78,4 +78,30 @@ describe('App', () => {
         .slice(0, 3),
     ).toEqual(['Controllers', 'Endpoints', 'Project'])
   })
+
+  it('writes the HTTP layer once a resource is confirmed, with the notes first', async () => {
+    localStorage.removeItem('controller2api.settings')
+    renderApp()
+    fireEvent.click(screen.getByRole('button', { name: 'Online shop (Java)' }))
+    await screen.findByRole('region', { name: 'ProductController' })
+    expect(screen.getAllByText('Nothing to write yet: confirm the access of a resource in the Endpoints pane.').length).toBeGreaterThan(0)
+    fireEvent.click(screen.getAllByRole('button', { name: 'Confirm' })[0])
+    const project = screen.getByRole('region', { name: 'Project' })
+    expect(project.querySelector('.project__file')?.textContent).toContain('HTTP-LAYER.md')
+    expect(screen.getByRole('button', { name: /Download \.zip/ }).hasAttribute('disabled')).toBe(false)
+    expect(screen.getByText('Verified: these settings build and pass their tests in Docker.')).not.toBeNull()
+  })
+
+  it('offers only the frameworks of the language and remembers the settings', async () => {
+    localStorage.removeItem('controller2api.settings')
+    renderApp()
+    fireEvent.click(screen.getByRole('button', { name: 'Library (Python)' }))
+    await screen.findByRole('region', { name: 'BookController' })
+    const framework = screen.getByRole('combobox', { name: 'Framework' }) as HTMLSelectElement
+    expect([...framework.options].map((option) => option.textContent)).toEqual(['FastAPI', 'Django REST framework'])
+    fireEvent.change(framework, { target: { value: 'djangoRest' } })
+    fireEvent.change(screen.getByRole('combobox', { name: 'Authentication' }), { target: { value: 'none' } })
+    expect(screen.getByText('Without authentication every endpoint is public: anyone may call them.')).not.toBeNull()
+    expect(JSON.parse(localStorage.getItem('controller2api.settings') ?? '{}')).toMatchObject({ framework: 'djangoRest', auth: 'none' })
+  })
 })
