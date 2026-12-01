@@ -18,6 +18,7 @@ import type { Confidence } from '../analysis/confidence.ts'
 import type { ControllerHttp, HttpMethod } from '../analysis/http.ts'
 import type { DomainErrorKind, OperationAnalysis, OperationKind, Reason, UpdateStyle } from '../analysis/operations.ts'
 import { camel, kebab, operationWords, plural, singular, words } from '../analysis/words.ts'
+import { errorKindOf } from '../generate/kinds.ts'
 import type { ControllerContract } from '../importers/contract/controllerContract.ts'
 
 export type { HttpMethod }
@@ -358,11 +359,18 @@ function methodOf(kind: OperationKind, updates: UpdateStyle | undefined): HttpMe
   }
 }
 
-/** The errors an operation may answer: what the contract says, or what its kind usually raises. */
+/**
+ * The errors an operation may answer: what the contract says; else what its kind usually raises, and the errors its
+ * signature declares (`throws`, `@throws`) by the words of their names (`DuplicateSkuException` → conflict).
+ */
 function errorsOf(operation: OperationAnalysis, kind: OperationKind, hasKey: boolean): DomainErrorKind[] {
   if (operation.errors && operation.errors.length > 0) return [...new Set(operation.errors.map((error) => error.kind))]
   const kinds: DomainErrorKind[] = []
   if (hasKey || kind === 'find') kinds.push('notFound')
+  for (const thrown of operation.operation.throws) {
+    const declared = errorKindOf(thrown.name)
+    if (declared && !kinds.includes(declared)) kinds.push(declared)
+  }
   return kinds
 }
 

@@ -7,6 +7,7 @@ from __future__ import annotations
 import re
 
 from ..analysis.words import camel, kebab, operation_words, plural, singular, words
+from ..generate.kinds import error_kind_of
 
 HTTP_METHODS = ("GET", "POST", "PUT", "PATCH", "DELETE")
 ACCESS_GROUPS = ("read", "create", "update", "delete")
@@ -199,9 +200,16 @@ def _method_of(kind: str, updates: str | None) -> str:
 
 
 def _errors_of(operation: dict, kind: str, has_key: bool) -> list[str]:
+    """The errors an operation may answer: what the contract says; else what its kind usually raises, and the errors
+    its signature declares (`throws`, `@throws`) by the words of their names (`DuplicateSkuException` → conflict)."""
     if operation.get("errors"):
         return list(dict.fromkeys(error["kind"] for error in operation["errors"]))
-    return ["notFound"] if has_key or kind == "find" else []
+    kinds = ["notFound"] if has_key or kind == "find" else []
+    for thrown in operation["operation"].get("throws") or []:
+        declared = error_kind_of(thrown["name"])
+        if declared and declared not in kinds:
+            kinds.append(declared)
+    return kinds
 
 
 def _waits(confidence: str) -> bool:

@@ -66,6 +66,22 @@ describe('buildDesign', () => {
     ])
   })
 
+  it('answers the errors a hand-written method declares, by their names', () => {
+    const text = [
+      'package app;',
+      '',
+      'public record ProductCreate(String sku) {}',
+      'public record ProductRead(long id, String sku) {}',
+      'public class DuplicateSkuException extends RuntimeException {}',
+      '',
+      'public class ProductController {',
+      '    public ProductRead create(ProductCreate input) throws DuplicateSkuException { return null; }',
+      '}',
+    ].join('\n')
+    const input = designInputOf(readControllers({ text, language: 'java', contract: '' }))!
+    expect(buildDesign(input, NO_EDITS).resources[0].endpoints[0].errors).toEqual(['conflict'])
+  })
+
   it('puts every part of a composite key in the path', () => {
     const text = [
       'package app;',
