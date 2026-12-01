@@ -63,7 +63,13 @@ function readArguments(cursor: Cursor, syntax: TypeSyntax, close: string): RawTy
   while (!cursor.done && !cursor.is(close)) {
     const arg = readType(cursor, syntax)
     if (arg) args.push(arg)
-    else if (!cursor.is(close) && !cursor.is(',')) cursor.next()
+    // What is not a type (`Field(max_length=80)` in `Annotated[str, …]`, a literal) is skipped, brackets and all
+    let depth = 0
+    while (!cursor.done && (depth > 0 || (!cursor.is(close) && !cursor.is(',')))) {
+      if (cursor.is('(') || cursor.is('[') || cursor.is('{')) depth++
+      else if (cursor.is(')') || cursor.is(']') || cursor.is('}')) depth--
+      cursor.next()
+    }
     if (!cursor.eat(',')) break
   }
   // `>>` is read as two `>` tokens by the lexer, so a simple match is enough

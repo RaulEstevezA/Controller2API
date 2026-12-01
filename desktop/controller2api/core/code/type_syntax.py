@@ -59,7 +59,13 @@ def _read_arguments(cursor: Cursor, syntax: TypeSyntax, close: str) -> list[dict
         arg = read_type(cursor, syntax)
         if arg:
             args.append(arg)
-        elif not cursor.is_(close) and not cursor.is_(","):
+        # What is not a type (`Field(max_length=80)` in `Annotated[str, ...]`, a literal) is skipped, brackets and all
+        depth = 0
+        while not cursor.done and (depth > 0 or (not cursor.is_(close) and not cursor.is_(","))):
+            if cursor.is_("(") or cursor.is_("[") or cursor.is_("{"):
+                depth += 1
+            elif cursor.is_(")") or cursor.is_("]") or cursor.is_("}"):
+                depth -= 1
             cursor.next()
         if not cursor.eat(","):
             break
