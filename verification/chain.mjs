@@ -24,27 +24,14 @@ const crud2controller = process.env.CRUD2CONTROLLER_DIR ?? join(repositories, 'C
 
 /** One scenario per framework: the CRUD, and the container CRUD2Controller writes its controllers for. */
 export const CHAINS = [
-  {
-    framework: 'springBoot',
-    language: 'java',
-    // Without Patch<T> in its updates, which the layer does not read yet (decision 33)
-    db2crud: 'jpa-sqlite-repositories-only',
-    container: 'none',
-  },
+  { framework: 'springBoot', language: 'java', db2crud: 'jpa-sqlite-defaults', container: 'none' },
   { framework: 'fastapi', language: 'python', db2crud: 'sqlalchemy-sqlite-defaults', container: 'none' },
   { framework: 'djangoRest', language: 'python', db2crud: 'sqlalchemy-sqlite-defaults', container: 'none' },
   { framework: 'express', language: 'typescript', db2crud: 'typeorm-sqlite-defaults', container: 'none' },
   { framework: 'nestjs', language: 'typescript', db2crud: 'typeorm-postgresql-class-dtos', container: 'nestjs' },
-  { framework: 'aspnetCore', language: 'csharp', db2crud: 'efcore-sqlite-repositories-only', container: 'aspnet' },
-  {
-    framework: 'laravel',
-    language: 'php',
-    db2crud: 'eloquent-mariadb-caller-class-dtos-full',
-    container: 'laravel',
-    // Its body is an Eloquent model, whose fields only its docblock declares: not read yet (decision 31)
-    leaveOut: ['ProductTagController'],
-  },
-  { framework: 'symfony', language: 'php', db2crud: 'doctrine-sqlite-repositories-only', container: 'symfony' },
+  { framework: 'aspnetCore', language: 'csharp', db2crud: 'efcore-sqlite-defaults', container: 'aspnet' },
+  { framework: 'laravel', language: 'php', db2crud: 'eloquent-sqlite-defaults', container: 'laravel' },
+  { framework: 'symfony', language: 'php', db2crud: 'doctrine-sqlite-defaults', container: 'symfony' },
 ].map((chain) => ({ ...chain, id: `chain-${chain.framework}` }))
 
 /** The layer's settings in the chain: the strictest ones, without an application (who comes by the chain has none). */
