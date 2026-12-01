@@ -9,6 +9,7 @@ import { readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { designInputOf, readControllers, type ControllerInput } from '../app/controllerInput.ts'
+import { projectOf } from '../app/projectOf.ts'
 import { buildDesign, type DesignEdits } from './design/design.ts'
 import { checkDesign } from './design/validate.ts'
 import { resultShape } from './analysis/shape.ts'
@@ -41,6 +42,7 @@ const SHARED_FUNCTIONS: Record<string, AnyFunction> = {
   'input.readControllers': readControllers,
   'design.designOf': designOf,
   'words.plural': plural,
+  'generate.projectOf': projectOf,
 }
 
 /** What JSON keeps of a value: the files hold JSON, so `undefined` keys disappear as they do there. */

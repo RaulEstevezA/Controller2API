@@ -17,6 +17,8 @@ Cases that define the expected behavior of the core. The web suite and the deskt
 | `registry.detectLanguage` | Which language a text is written in |
 | `registry.readSurface` | The code of the five languages read into the controller surface |
 | `input.readControllers` | From the input of the Controllers pane (code, language, CRUD2Controller's contract) to the analysis, the contract applied and the HTTP each controller declares |
+| `design.designOf`, `words.plural` | The proposed endpoints with the user's edits, and the checks of the design |
+| `generate.projectOf` | The whole way from the controllers' files, the user's edits and the settings to every file of the HTTP layer, in the eight frameworks |
 
 ## Data
 

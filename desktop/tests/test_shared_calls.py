@@ -18,6 +18,7 @@ FUNCTIONS = {
     "input.readControllers": "controller_input.read_controllers",
     "design.designOf": "controller_input.design_of",
     "words.plural": "core.analysis.words.plural",
+    "generate.projectOf": "project_of.project_of",
 }
 
 FILES = sorted((SHARED_CASES / "calls").glob("*.json"))
