@@ -19,6 +19,7 @@ const LOADERS: Record<string, () => Promise<LanguageSupport>> = {
   markdown: async () => (await import('@codemirror/lang-markdown')).markdown(),
   toml: async () => legacy((await import('@codemirror/legacy-modes/mode/toml')).toml),
   properties: async () => legacy((await import('@codemirror/legacy-modes/mode/properties')).properties),
+  yaml: async () => legacy((await import('@codemirror/legacy-modes/mode/yaml')).yaml),
   text: async () => new LanguageSupport(StreamLanguage.define({ token: (stream) => (stream.skipToEnd(), null) })),
 }
 
@@ -33,7 +34,7 @@ export function editorLanguage(id: string): Promise<LanguageSupport> {
 /** The highlighting of a file, by its name. */
 export function languageOfFile(path: string): string {
   const name = path.split('/').pop() ?? path
-  if (name === '.env.example' || name.endsWith('.properties')) return 'properties'
+  if (name === '.env.example' || name.endsWith('.properties') || name.endsWith('.ini')) return 'properties'
   const extension = name.includes('.') ? name.slice(name.lastIndexOf('.') + 1).toLowerCase() : ''
   const byExtension: Record<string, string> = {
     py: 'python',
@@ -48,6 +49,8 @@ export function languageOfFile(path: string): string {
     xml: 'xml',
     md: 'markdown',
     toml: 'toml',
+    yaml: 'yaml',
+    yml: 'yaml',
   }
   return byExtension[extension] ?? 'text'
 }
