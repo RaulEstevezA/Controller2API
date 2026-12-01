@@ -50,7 +50,19 @@ export interface HttpProject {
 }
 
 /** The notes of the project: what was written, what is left to the user, and the security they must add. */
-function notesFile(plan: HttpPlan, writer: FrameworkWriter, problems: Problem[]): GeneratedFile {
+/**
+ * The files of the minimal application a project usually has already, with its own contents: a manifest of
+ * dependencies, the settings of a tool. Replacing them would lose what they hold (decision 30).
+ */
+const OWN_FILES =
+  /^(requirements.*\.txt|package\.json|tsconfig.*\.json|pom\.xml|.*\.csproj|composer\.json|phpunit\.xml|global\.json|pytest\.ini|\.gitignore|\.env\.example)$/
+
+/** The files written that the user's project may already have, to be merged into theirs, not replaced. */
+export const filesToMerge = (files: GeneratedFile[]) =>
+  files.map((file) => file.path).filter((path) => OWN_FILES.test(path.split('/').pop()!))
+
+function notesFile(plan: HttpPlan, writer: FrameworkWriter, problems: Problem[], written: GeneratedFile[]): GeneratedFile {
+  const merged = filesToMerge(written)
   const ownership = plan.resources.flatMap((resource) =>
     resource.endpoints
       .filter((endpoint) => endpoint.ownership && !endpoint.declared)
@@ -89,6 +101,12 @@ function notesFile(plan: HttpPlan, writer: FrameworkWriter, problems: Problem[])
       ],
       plan.settings.hasApp &&
         writer.needs(plan).length > 0 && ['', '## What your application needs', '', writer.needs(plan).map((need) => `- ${need}`)],
+      merged.length > 0 && [
+        '',
+        '## If your project already has some of these files',
+        '',
+        `The minimal application writes ${merged.map((path) => `\`${path}\``).join(', ')}. If your project has any of them already (the one DB2CRUD wrote, for example), do not replace it: add to yours what this one brings, its dependencies and its settings.`,
+      ],
       '',
       '## Security',
       '',
@@ -132,12 +150,13 @@ export function generateHttp(
   if (!writer) return null
   if (plan.resources.length === 0) return { plan, files: [] }
   const title = `${plan.resources.map((resource) => resource.resource).join(', ')} API`
+  const written = writer.write(plan)
   return {
     plan,
     files: [
-      ...writer.write(plan),
+      ...written,
       { path: 'openapi.json', content: openApiText(buildOpenApi(plan, title)) },
-      notesFile(plan, writer, problems),
+      notesFile(plan, writer, problems, written),
     ],
   }
 }

@@ -6,6 +6,7 @@ that say what was written, what the user still has to do and what security is le
 from __future__ import annotations
 
 import importlib
+import re
 
 from ..openapi.build import build_open_api, open_api_text
 from .plan import plan_http
@@ -44,8 +45,21 @@ def _access_text(endpoint: dict) -> str:
     return "authenticated"
 
 
-def _notes_file(plan: dict, writer: dict, problems: list[dict]) -> dict:
+# The files of the minimal application a project usually has already, with its own contents: a manifest of
+# dependencies, the settings of a tool. Replacing them would lose what they hold (decision 30)
+_OWN_FILES = re.compile(
+    r"^(requirements.*\.txt|package\.json|tsconfig.*\.json|pom\.xml|.*\.csproj|composer\.json|phpunit\.xml|global\.json|pytest\.ini|\.gitignore|\.env\.example)$"
+)
+
+
+def files_to_merge(files: list[dict]) -> list[str]:
+    """The files written that the user's project may already have, to be merged into theirs, not replaced."""
+    return [file["path"] for file in files if _OWN_FILES.match(file["path"].split("/")[-1])]
+
+
+def _notes_file(plan: dict, writer: dict, problems: list[dict], written: list[dict]) -> dict:
     """The notes of the project: what was written, what is left to the user, and the security they must add."""
+    merged = files_to_merge(written)
     ownership = [
         f"`{endpoint['method']} {endpoint['fullPath']}`"
         for resource in plan["resources"]
@@ -96,6 +110,13 @@ def _notes_file(plan: dict, writer: dict, problems: list[dict]) -> dict:
                 plan["settings"]["hasApp"]
                 and bool(needs)
                 and ["", "## What your application needs", "", [f"- {need}" for need in needs]],
+                bool(merged)
+                and [
+                    "",
+                    "## If your project already has some of these files",
+                    "",
+                    f"The minimal application writes {', '.join(f'`{path}`' for path in merged)}. If your project has any of them already (the one DB2CRUD wrote, for example), do not replace it: add to yours what this one brings, its dependencies and its settings.",
+                ],
                 "",
                 "## Security",
                 "",
@@ -137,11 +158,12 @@ def generate_http(
         return {"plan": plan, "files": []}
     writer = _writer(plan["framework"])
     title = ", ".join(resource["resource"] for resource in plan["resources"]) + " API"
+    written = writer["write"](plan)
     return {
         "plan": plan,
         "files": [
-            *writer["write"](plan),
+            *written,
             {"path": "openapi.json", "content": open_api_text(build_open_api(plan, title))},
-            _notes_file(plan, writer, problems),
+            _notes_file(plan, writer, problems, written),
         ],
     }
