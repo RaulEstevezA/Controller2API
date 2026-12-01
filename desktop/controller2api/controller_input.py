@@ -21,14 +21,20 @@ def _read_contract(text: str, language: str | None) -> dict:
 
 def read_controllers(input_: dict) -> dict:
     """Reads the input. An empty text is not an error: it waits for the user."""
-    text = input_["text"]
+    return read_controller_sources([{"text": input_["text"]}], input_["language"], input_.get("contract") or "")
+
+
+def read_controller_sources(sources: list[dict], chosen: str, contract_text: str) -> dict:
+    """Reads several files of controllers at once, each with its name, so the types know the file they come from
+    (the TypeScript and Python layers import them from there)."""
+    text = "\n".join(source["text"] for source in sources)
     if text.strip() == "":
         return {"state": "empty"}
-    language = detect_language_id(text) if input_["language"] == "auto" else input_["language"]
-    result = read_surface([{"text": text}], language) if language else read_surface([{"text": text}])
+    language = detect_language_id(text) if chosen == "auto" else chosen
+    result = read_surface(sources, language) if language else read_surface(sources)
     analyzed = analyze_surface(result["surface"]) if result["ok"] else None
     # The contract, when given, says what each operation it lists is: the code says the rest
-    contract = _read_contract(input_.get("contract") or "", result["surface"]["language"] if result["ok"] else None)
+    contract = _read_contract(contract_text, result["surface"]["language"] if result["ok"] else None)
     applied = (
         apply_controller_contract(analyzed, contract["contract"]) if analyzed and contract["state"] == "read" else None
     )

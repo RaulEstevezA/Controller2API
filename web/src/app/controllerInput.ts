@@ -5,7 +5,7 @@
  */
 import { analyzeSurface, type SurfaceAnalysis } from '../core/analysis/analyze.ts'
 import { httpOf, type ControllerHttp } from '../core/analysis/http.ts'
-import { detectLanguage, readSurface, type SurfaceResult } from '../core/importers/code/registry.ts'
+import { detectLanguage, readSurface, type SourceText, type SurfaceResult } from '../core/importers/code/registry.ts'
 import {
   applyControllerContract,
   readControllerContract,
@@ -53,12 +53,21 @@ export type ControllersRead =
  *   contract applied, and the HTTP of each controller.
  */
 export function readControllers(input: ControllerInput): ControllersRead {
-  if (input.text.trim() === '') return { state: 'empty' }
-  const language = input.language === 'auto' ? (detectLanguage(input.text)?.id ?? null) : input.language
-  const result = language ? readSurface([{ text: input.text }], language) : readSurface([{ text: input.text }])
+  return readControllerSources([{ text: input.text }], input.language, input.contract ?? '')
+}
+
+/**
+ * Reads several files of controllers at once, each with its name, so the types know the file they come from (the
+ * TypeScript and Python layers import them from there).
+ */
+export function readControllerSources(sources: SourceText[], chosen: LanguageId | 'auto', contractText: string): ControllersRead {
+  const text = sources.map((source) => source.text).join('\n')
+  if (text.trim() === '') return { state: 'empty' }
+  const language = chosen === 'auto' ? (detectLanguage(text)?.id ?? null) : chosen
+  const result = language ? readSurface(sources, language) : readSurface(sources)
   const analyzed = result.ok ? analyzeSurface(result.surface) : null
   // The contract, when given, says what each operation it lists is: the code says the rest
-  const contract = readContract(input.contract ?? '', result.ok ? result.surface.language : null)
+  const contract = readContract(contractText, result.ok ? result.surface.language : null)
   const applied = analyzed && contract.state === 'read' ? applyControllerContract(analyzed, contract.contract) : null
   const analysis = applied?.analysis ?? analyzed
   const http = result.ok
