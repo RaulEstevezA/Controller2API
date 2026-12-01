@@ -102,6 +102,11 @@ def _modules_of(surface: dict, contract: dict | None) -> dict:
     return modules
 
 
+# Annotations of a relation an ORM loads (JPA, Doctrine): the related object does not travel in a request, its key
+# does (`productId` beside `product`)
+_RELATIONS = {"ManyToOne", "OneToMany", "OneToOne", "ManyToMany"}
+
+
 def _fields_of(type_: dict, contract: dict | None, classes: set[str]) -> list[dict]:
     """The fields of a type: the contract's when it lists the type, else read from its declaration."""
     listed = (
@@ -112,6 +117,8 @@ def _fields_of(type_: dict, contract: dict | None, classes: set[str]) -> list[di
     fields = []
     for field in type_["fields"]:
         if field.get("static"):
+            continue
+        if any(_simple(annotation["name"]) in _RELATIONS for annotation in field.get("annotations") or []):
             continue
         from_contract = (
             next((item for item in listed["fields"] if item["name"] == field["name"]), None) if listed else None

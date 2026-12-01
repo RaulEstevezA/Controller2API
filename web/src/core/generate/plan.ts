@@ -182,9 +182,17 @@ function modulesOf(surface: ControllerSurface, contract: ControllerContract | nu
 }
 
 /** The fields of a type: the contract's when it lists the type, else read from its declaration. */
+/**
+ * Annotations of a relation an ORM loads (JPA, Doctrine): the related object does not travel in a request, its key
+ * does (`productId` beside `product`).
+ */
+const RELATIONS = new Set(['ManyToOne', 'OneToMany', 'OneToOne', 'ManyToMany'])
+
 function fieldsOf(type: TypeDecl, contract: ControllerContract | null, classes: ReadonlySet<string>): PlanField[] {
   const listed = contract?.types.find((item) => item.name === type.name)
-  const declared = type.fields.filter((field) => !field.static)
+  const declared = type.fields.filter(
+    (field) => !field.static && !field.annotations.some((annotation) => RELATIONS.has(simple(annotation.name))),
+  )
   return declared.map((field) => {
     const fromContract = listed?.fields.find((item) => item.name === field.name)
     return {
