@@ -277,6 +277,10 @@ EN = SimpleNamespace(
         "none": "None: the controller checks it all",
     },
     default_access_label="Who may call by default",
+    merge_notice=lambda files: (
+        f"If your project already has {', '.join(dict.fromkeys(files))}, do not replace {'it' if len(files) == 1 else 'them'}:"
+        f" add to yours what the downloaded {'one brings' if len(files) == 1 else 'ones bring'}. HTTP-LAYER.md lists them."
+    ),
     no_auth_notice="Without authentication every endpoint is public: anyone may call them.",
     key_roles_notice=(
         "An API key carries no roles: the endpoints for some roles take any valid key. Choose JWT to tell roles apart."
@@ -465,6 +469,10 @@ ES = SimpleNamespace(
         "none": "Ninguna: todo lo valida el controlador",
     },
     default_access_label="Quién llama por defecto",
+    merge_notice=lambda files: (
+        f"Si tu proyecto ya tiene {', '.join(dict.fromkeys(files))}, no {'lo sustituyas' if len(files) == 1 else 'los sustituyas'}:"
+        f" añade a los tuyos lo que {'trae el descargado' if len(files) == 1 else 'traen los descargados'}. HTTP-LAYER.md los enumera."
+    ),
     no_auth_notice="Sin autenticación todos los endpoints son públicos: cualquiera puede llamarlos.",
     key_roles_notice=(
         "Una clave de API no lleva roles: los endpoints para algunos roles aceptan cualquier clave válida. Elige JWT"

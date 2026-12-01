@@ -24,6 +24,7 @@ from PySide6.QtWidgets import (
 )
 
 from ..core.export.zip import create_zip
+from ..core.generate.registry import files_to_merge
 from ..core.generate.settings import FRAMEWORKS, framework_for
 from ..core.generate.verified import is_verified
 from .code_view import CodeView
@@ -129,10 +130,11 @@ class ProjectPane(Pane):
         notes_layout.setContentsMargins(14, 0, 14, 8)
         notes_layout.setSpacing(6)
         self.app_notice = muted("")
+        self.merge_notice = QLabel()
         self.no_auth_notice = QLabel()
         self.key_roles_notice = muted("")
         self.ownership_notice = QLabel()
-        for label in (self.no_auth_notice, self.ownership_notice):
+        for label in (self.merge_notice, self.no_auth_notice, self.ownership_notice):
             label.setWordWrap(True)
             set_role(label, "warningBox")
         self.not_done_notice = muted("")
@@ -140,6 +142,7 @@ class ProjectPane(Pane):
         self.verified.setWordWrap(True)
         for label in (
             self.app_notice,
+            self.merge_notice,
             self.no_auth_notice,
             self.key_roles_notice,
             self.ownership_notice,
@@ -283,6 +286,10 @@ class ProjectPane(Pane):
         endpoints = [endpoint for resource in resources for endpoint in resource["endpoints"]]
         ownership = sum(1 for endpoint in endpoints if endpoint["ownership"] and not endpoint["declared"])
         self.app_notice.setText(t.has_app_notice if settings["hasApp"] else t.no_app_notice)
+        # Decision 30: the minimal application's own files must be merged into the project's, not replace them
+        merged = [] if settings["hasApp"] else files_to_merge(session.files)
+        self.merge_notice.setText(t.merge_notice([path.split("/")[-1] for path in merged]) if merged else "")
+        self.merge_notice.setVisible(bool(merged))
         self.no_auth_notice.setText(t.no_auth_notice)
         self.no_auth_notice.setVisible(settings["auth"] == "none")
         self.key_roles_notice.setText(t.key_roles_notice)

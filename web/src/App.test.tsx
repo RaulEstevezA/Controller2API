@@ -122,4 +122,13 @@ describe('App', () => {
     expect(screen.getByText(/Controllers received from CRUD2Controller · Java · 1 controller/)).not.toBeNull()
     expect(sessionStorage.getItem('controller2api.incoming')).toBeNull()
   })
+
+  it('warns that the minimal application brings files the project may have already', async () => {
+    localStorage.setItem('controller2api.settings', JSON.stringify({ hasApp: false }))
+    renderApp()
+    fireEvent.click(screen.getByRole('button', { name: 'Library (Python)' }))
+    await screen.findByRole('region', { name: 'BookController' })
+    fireEvent.click(screen.getAllByRole('button', { name: 'Confirm' })[0])
+    expect(screen.getByText(/If your project already has .*requirements\.txt/)).not.toBeNull()
+  })
 })

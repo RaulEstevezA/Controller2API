@@ -238,6 +238,8 @@ const en = {
     none: 'None: the controller checks it all',
   } satisfies Record<ValidationChoice, string>,
   defaultAccessLabel: 'Who may call by default',
+  mergeNotice: (files: string[]) =>
+    `If your project already has ${[...new Set(files)].join(', ')}, do not replace ${files.length === 1 ? 'it' : 'them'}: add to yours what the downloaded ${files.length === 1 ? 'one brings' : 'ones bring'}. HTTP-LAYER.md lists them.`,
   noAuthNotice: 'Without authentication every endpoint is public: anyone may call them.',
   keyRolesNotice: 'An API key carries no roles: the endpoints for some roles take any valid key. Choose JWT to tell roles apart.',
   ownershipNotice: (count: number) =>
@@ -460,6 +462,8 @@ const es: Messages = {
     none: 'Ninguna: todo lo valida el controlador',
   },
   defaultAccessLabel: 'Quién llama por defecto',
+  mergeNotice: (files) =>
+    `Si tu proyecto ya tiene ${[...new Set(files)].join(', ')}, no ${files.length === 1 ? 'lo sustituyas' : 'los sustituyas'}: añade a los tuyos lo que ${files.length === 1 ? 'trae el descargado' : 'traen los descargados'}. HTTP-LAYER.md los enumera.`,
   noAuthNotice: 'Sin autenticación todos los endpoints son públicos: cualquiera puede llamarlos.',
   keyRolesNotice:
     'Una clave de API no lleva roles: los endpoints para algunos roles aceptan cualquier clave válida. Elige JWT para distinguir roles.',

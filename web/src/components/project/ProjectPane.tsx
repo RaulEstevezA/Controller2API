@@ -12,6 +12,7 @@ import type { GeneratedFile } from '../../core/export/files.ts'
 import { createZip } from '../../core/export/zip.ts'
 import type { HttpPlan } from '../../core/generate/plan.ts'
 import { FRAMEWORKS, frameworkFor, type AuthChoice, type GenerationSettings, type ValidationChoice } from '../../core/generate/settings.ts'
+import { filesToMerge } from '../../core/generate/registry.ts'
 import { isVerified } from '../../core/generate/verified.ts'
 import type { LanguageId } from '../../core/surface/types.ts'
 import { useCopy } from '../../hooks/useCopy.ts'
@@ -57,6 +58,8 @@ export function ProjectPane({ language, settings, plan, files, asksRoles, onSett
   // The warnings of decision 29: what the layer cannot do well is said beside the setting it depends on
   const keyWithRoles = settings.auth === 'apiKey' && asksRoles
   const ownership = endpoints.filter((endpoint) => endpoint.ownership && !endpoint.declared).length
+  // Decision 30: the minimal application's own files must be merged into the project's, not replace them
+  const merged = settings.hasApp ? [] : filesToMerge(files)
 
   useEffect(() => {
     let active = true
@@ -170,6 +173,11 @@ export function ProjectPane({ language, settings, plan, files, asksRoles, onSett
             </select>
           </label>
           <p className="project__notice">{settings.hasApp ? t.hasAppNotice : t.noAppNotice}</p>
+          {merged.length > 0 && (
+            <p className="project__notice project__notice--warning" role="status">
+              {t.mergeNotice(merged.map((path) => path.split('/').pop()!))}
+            </p>
+          )}
           {settings.auth === 'none' && (
             <p className="project__notice project__notice--warning" role="status">
               {t.noAuthNotice}

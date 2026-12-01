@@ -117,3 +117,16 @@ def test_saves_one_file_and_the_whole_project_as_a_zip(window, tmp_path):
     names = zipfile.ZipFile(tmp_path / "api.zip").namelist()
     assert names == [f"api/{file['path']}" for file in window.session.files]
     assert pane.file_label.text() == EN.saved("api.zip")
+
+
+def test_warns_that_the_minimal_application_brings_files_the_project_may_have(window):
+    window.load_example("library")
+    _confirm_every_resource(window.session)
+    pane = window.project_pane
+    assert pane.merge_notice.isHidden()
+    window.session.set_settings(hasApp=False)
+    assert not pane.merge_notice.isHidden()
+    assert "requirements.txt" in pane.merge_notice.text()
+    assert "## If your project already has some of these files" in next(
+        file["content"] for file in window.session.files if file["path"] == "HTTP-LAYER.md"
+    )
