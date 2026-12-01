@@ -500,14 +500,69 @@ function securityFile(plan: HttpPlan, folder: string, ns: string): GeneratedFile
   }
 }
 
+/** Whether a body of the plan has a field of DB2CRUD's `Patch` (decision 33). */
+const usesPatch = (plan: HttpPlan) => plan.types.some((type) => type.fields.some((field) => /^Patch\b/.test(field.type ?? '')))
+
+/** Reads a field of an update into a DB2CRUD `Patch`, and lets one be left out. */
+function patchFile(plan: HttpPlan, folder: string, ns: string): GeneratedFile {
+  return {
+    path: inFolder(folder, 'Http/PatchJson.cs'),
+    content: fileText([
+      'using System.Text.Json;',
+      'using System.Text.Json.Serialization;',
+      'using System.Text.Json.Serialization.Metadata;',
+      usingsFor(plan, ['Patch'], ns),
+      '',
+      `namespace ${ns};`,
+      '',
+      xmlDoc(
+        'Reads a field of an update into a Patch: a field that comes, even as null, is Patch.Of(its value); one left out stays null, which the services take as absent.',
+      ),
+      'public sealed class PatchJson : JsonConverterFactory',
+      '{',
+      '    public override bool CanConvert(Type typeToConvert) =>',
+      '        typeToConvert.IsGenericType && typeToConvert.GetGenericTypeDefinition() == typeof(Patch<>);',
+      '',
+      '    public override JsonConverter CreateConverter(Type typeToConvert, JsonSerializerOptions options) =>',
+      '        (JsonConverter)Activator.CreateInstance(typeof(PatchConverter<>).MakeGenericType(typeToConvert.GetGenericArguments()[0]))!;',
+      '',
+      xmlDoc('A field of Patch may be left out, even when the constructor parameters are required.', '    '),
+      '    public static void LeaveOut(JsonTypeInfo info)',
+      '    {',
+      '        foreach (var property in info.Properties)',
+      '        {',
+      '            if (property.PropertyType.IsGenericType && property.PropertyType.GetGenericTypeDefinition() == typeof(Patch<>))',
+      '            {',
+      '                property.IsRequired = false;',
+      '            }',
+      '        }',
+      '    }',
+      '',
+      '    private sealed class PatchConverter<T> : JsonConverter<Patch<T>>',
+      '    {',
+      '        public override bool HandleNull => true;',
+      '',
+      '        public override Patch<T> Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options) =>',
+      '            Patch<T>.Of(JsonSerializer.Deserialize<T>(ref reader, options));',
+      '',
+      '        public override void Write(Utf8JsonWriter writer, Patch<T> value, JsonSerializerOptions options) =>',
+      '            JsonSerializer.Serialize(writer, value.Value, options);',
+      '    }',
+      '}',
+    ]),
+  }
+}
+
 function layerFile(plan: HttpPlan, folder: string, ns: string): GeneratedFile {
   const written = plan.resources.filter((resource) => writtenEndpoints(resource.endpoints).length > 0)
   const auth = plan.settings.auth !== 'none'
   const checked = plan.settings.validation !== 'none'
+  const patch = usesPatch(plan)
   return {
     path: inFolder(folder, 'Http/HttpLayer.cs'),
     content: fileText([
       checked && 'using System.Text.Json.Serialization;',
+      patch && 'using System.Text.Json.Serialization.Metadata;',
       usingsFor(
         plan,
         written.map((resource) => resource.controller),
@@ -530,6 +585,15 @@ function layerFile(plan: HttpPlan, folder: string, ns: string): GeneratedFile {
         '            options.SerializerOptions.UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow;',
         '            options.SerializerOptions.RespectNullableAnnotations = true;',
         '            options.SerializerOptions.RespectRequiredConstructorParameters = true;',
+        '        });',
+      ],
+      patch && [
+        '        // The fields of an update in Patch: read into it, and allowed to be left out',
+        '        services.ConfigureHttpJsonOptions(options =>',
+        '        {',
+        '            options.SerializerOptions.Converters.Add(new PatchJson());',
+        '            options.SerializerOptions.TypeInfoResolver = (options.SerializerOptions.TypeInfoResolver ?? new DefaultJsonTypeInfoResolver())',
+        '                .WithAddedModifier(PatchJson.LeaveOut);',
         '        });',
       ],
       '        // A value that cannot be read is thrown, so ApiErrors answers it as a problem detail',
@@ -986,6 +1050,7 @@ export function writeAspnet(plan: HttpPlan): GeneratedFile[] {
     ...written.flatMap((resource) => [operationsFile(resource, plan, folder, layer), endpointsFile(resource, plan, folder, layer)]),
     errorsFile(plan, folder, layer),
     guardFile(folder, layer),
+    ...(usesPatch(plan) ? [patchFile(plan, folder, layer)] : []),
     ...(plan.settings.validation === 'rules' ? [rulesFile(folder, layer)] : []),
     ...(security ? [security] : []),
     testProject(plan),

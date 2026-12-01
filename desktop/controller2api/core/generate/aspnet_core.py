@@ -570,10 +570,70 @@ def _security_file(plan: dict, folder: str, ns: str) -> dict | None:
     }
 
 
+def _uses_patch(plan: dict) -> bool:
+    """Whether a body of the plan has a field of DB2CRUD's `Patch` (decision 33)."""
+    return any(re.match(r"^Patch\b", field["type"] or "") for type_ in plan["types"] for field in type_["fields"])
+
+
+def _patch_file(plan: dict, folder: str, ns: str) -> dict:
+    """Reads a field of an update into a DB2CRUD `Patch`, and lets one be left out."""
+    return {
+        "path": _in_folder(folder, "Http/PatchJson.cs"),
+        "content": file_text(
+            [
+                "using System.Text.Json;",
+                "using System.Text.Json.Serialization;",
+                "using System.Text.Json.Serialization.Metadata;",
+                _usings_for(plan, ["Patch"], ns),
+                "",
+                f"namespace {ns};",
+                "",
+                _xml_doc(
+                    "Reads a field of an update into a Patch: a field that comes, even as null, is Patch.Of(its value); one left out stays null, which the services take as absent."
+                ),
+                "public sealed class PatchJson : JsonConverterFactory",
+                "{",
+                "    public override bool CanConvert(Type typeToConvert) =>",
+                "        typeToConvert.IsGenericType && typeToConvert.GetGenericTypeDefinition() == typeof(Patch<>);",
+                "",
+                "    public override JsonConverter CreateConverter(Type typeToConvert, JsonSerializerOptions options) =>",
+                "        (JsonConverter)Activator.CreateInstance(typeof(PatchConverter<>).MakeGenericType(typeToConvert.GetGenericArguments()[0]))!;",
+                "",
+                _xml_doc(
+                    "A field of Patch may be left out, even when the constructor parameters are required.", "    "
+                ),
+                "    public static void LeaveOut(JsonTypeInfo info)",
+                "    {",
+                "        foreach (var property in info.Properties)",
+                "        {",
+                "            if (property.PropertyType.IsGenericType && property.PropertyType.GetGenericTypeDefinition() == typeof(Patch<>))",
+                "            {",
+                "                property.IsRequired = false;",
+                "            }",
+                "        }",
+                "    }",
+                "",
+                "    private sealed class PatchConverter<T> : JsonConverter<Patch<T>>",
+                "    {",
+                "        public override bool HandleNull => true;",
+                "",
+                "        public override Patch<T> Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options) =>",
+                "            Patch<T>.Of(JsonSerializer.Deserialize<T>(ref reader, options));",
+                "",
+                "        public override void Write(Utf8JsonWriter writer, Patch<T> value, JsonSerializerOptions options) =>",
+                "            JsonSerializer.Serialize(writer, value.Value, options);",
+                "    }",
+                "}",
+            ]
+        ),
+    }
+
+
 def _layer_file(plan: dict, folder: str, ns: str) -> dict:
     written = [resource for resource in plan["resources"] if written_endpoints(resource["endpoints"])]
     auth = plan["settings"]["auth"] != "none"
     checked = plan["settings"]["validation"] != "none"
+    patch = _uses_patch(plan)
 
     def registered(resource: dict) -> str:
         takes = ", ".join(dependency["type"] for dependency in resource["dependencies"]) or "nothing"
@@ -584,6 +644,7 @@ def _layer_file(plan: dict, folder: str, ns: str) -> dict:
         "content": file_text(
             [
                 checked and "using System.Text.Json.Serialization;",
+                patch and "using System.Text.Json.Serialization.Metadata;",
                 _usings_for(plan, [resource["controller"] for resource in written], ns),
                 "",
                 f"namespace {ns};",
@@ -603,6 +664,16 @@ def _layer_file(plan: dict, folder: str, ns: str) -> dict:
                     "            options.SerializerOptions.UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow;",
                     "            options.SerializerOptions.RespectNullableAnnotations = true;",
                     "            options.SerializerOptions.RespectRequiredConstructorParameters = true;",
+                    "        });",
+                ],
+                patch
+                and [
+                    "        // The fields of an update in Patch: read into it, and allowed to be left out",
+                    "        services.ConfigureHttpJsonOptions(options =>",
+                    "        {",
+                    "            options.SerializerOptions.Converters.Add(new PatchJson());",
+                    "            options.SerializerOptions.TypeInfoResolver = (options.SerializerOptions.TypeInfoResolver ?? new DefaultJsonTypeInfoResolver())",
+                    "                .WithAddedModifier(PatchJson.LeaveOut);",
                     "        });",
                 ],
                 "        // A value that cannot be read is thrown, so ApiErrors answers it as a problem detail",
@@ -1127,6 +1198,7 @@ def write_aspnet(plan: dict) -> list[dict]:
         ],
         _errors_file(plan, folder, layer),
         _guard_file(folder, layer),
+        *([_patch_file(plan, folder, layer)] if _uses_patch(plan) else []),
         *([_rules_file(folder, layer)] if plan["settings"]["validation"] == "rules" else []),
         *([security] if security else []),
         _test_project(plan),
