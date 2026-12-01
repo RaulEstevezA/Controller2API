@@ -349,6 +349,86 @@ def _errors_file(plan: dict, pkg: str) -> dict:
     return {"path": _source_path(pkg, "ApiErrors"), "content": file_text(content)}
 
 
+def patch_class(plan: dict) -> str | None:
+    """Where DB2CRUD's `Patch` lives, when a body of the plan has a field of it (decision 33): `app.common.Patch`;
+    `Patch` alone when the input does not say; None when no body uses it."""
+    if not any(re.match(r"^Patch\b", field["type"] or "") for type_ in plan["types"] for field in type_["fields"]):
+        return None
+    module = (plan["locations"].get("Patch") or {}).get("module") or plan["modules"].get("Patch") or ""
+    if module:
+        return f"{module}.Patch"
+    return next((line for line in plan["imports"] if line.endswith(".Patch")), "Patch")
+
+
+def _patch_file(pkg: str, patch: str) -> dict:
+    """Reads a field of an update into a DB2CRUD `Patch`, so Jackson can build the bodies that use it."""
+    own = "." in patch and patch[: patch.rindex(".")] != pkg
+    return {
+        "path": _source_path(pkg, "PatchJson"),
+        "content": file_text(
+            [
+                f"package {pkg};",
+                "",
+                sorted(
+                    lines(
+                        own and f"import {patch};",
+                        "import org.springframework.context.annotation.Bean;",
+                        "import org.springframework.context.annotation.Configuration;",
+                        "import tools.jackson.core.JsonParser;",
+                        "import tools.jackson.databind.BeanProperty;",
+                        "import tools.jackson.databind.DeserializationContext;",
+                        "import tools.jackson.databind.JavaType;",
+                        "import tools.jackson.databind.ValueDeserializer;",
+                        "import tools.jackson.databind.module.SimpleModule;",
+                    )
+                ),
+                patch == "Patch" and "// TODO: the input does not say where Patch lives: import it here.",
+                "",
+                _java_doc(
+                    "Reads a field of an update into a Patch: a field that comes, even as null, is Patch.of(its value); one left out\nstays null, which the services take as absent."
+                ),
+                "@Configuration",
+                "public class PatchJson {",
+                "",
+                "    @Bean",
+                '    @SuppressWarnings({"unchecked", "rawtypes"})',
+                "    SimpleModule patchModule() {",
+                '        SimpleModule module = new SimpleModule("Patch");',
+                "        module.addDeserializer((Class) Patch.class, new PatchDeserializer(null));",
+                "        return module;",
+                "    }",
+                "",
+                "    /** The deserializer of one field, which knows the type its Patch holds. */",
+                "    static final class PatchDeserializer extends ValueDeserializer<Patch<?>> {",
+                "",
+                "        private final JavaType held;",
+                "",
+                "        PatchDeserializer(JavaType held) {",
+                "            this.held = held;",
+                "        }",
+                "",
+                "        @Override",
+                "        public ValueDeserializer<?> createContextual(DeserializationContext context, BeanProperty property) {",
+                "            JavaType type = property != null ? property.getType() : context.getContextualType();",
+                "            return new PatchDeserializer(type != null && type.containedTypeCount() > 0 ? type.containedType(0) : null);",
+                "        }",
+                "",
+                "        @Override",
+                "        public Patch<?> deserialize(JsonParser parser, DeserializationContext context) {",
+                "            return Patch.of(held == null ? context.readValue(parser, Object.class) : context.readValue(parser, held));",
+                "        }",
+                "",
+                "        @Override",
+                "        public Patch<?> getNullValue(DeserializationContext context) {",
+                "            return Patch.of(null);",
+                "        }",
+                "    }",
+                "}",
+            ]
+        ),
+    }
+
+
 def _error_page_file(pkg: str) -> dict:
     """The answer to what fails before an endpoint is reached (an address the API does not have, a method it does not
     take, a request the server refuses): a problem detail too, instead of Spring Boot's own error page."""
@@ -1178,6 +1258,7 @@ def write_spring_boot(plan: dict) -> list[dict]:
         _errors_file(plan, pkg),
         _error_page_file(pkg),
         _guard_file(pkg),
+        *([_patch_file(pkg, patch_class(plan))] if patch_class(plan) else []),
         *_security_files(plan, pkg),
     ]
     beans = _beans_file(plan, pkg)

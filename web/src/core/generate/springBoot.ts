@@ -311,6 +311,82 @@ function errorsFile(plan: HttpPlan, pkg: string): GeneratedFile {
  * The answer to what fails before an endpoint is reached (an address the API does not have, a method it does not
  * take, a request the server refuses): a problem detail too, instead of Spring Boot's own error page.
  */
+/**
+ * Where DB2CRUD's `Patch` lives, when a body of the plan has a field of it (decision 33): `app.common.Patch`; `Patch`
+ * alone when the input does not say; null when no body uses it.
+ */
+export function patchClass(plan: HttpPlan): string | null {
+  if (!plan.types.some((type) => type.fields.some((field) => /^Patch\b/.test(field.type ?? '')))) return null
+  const module = plan.locations.Patch?.module || plan.modules.Patch || ''
+  if (module) return `${module}.Patch`
+  return plan.imports.find((line) => line.endsWith('.Patch')) ?? 'Patch'
+}
+
+/** Reads a field of an update into a DB2CRUD `Patch`, so Jackson can build the bodies that use it. */
+function patchFile(pkg: string, patch: string): GeneratedFile {
+  const own = patch.includes('.') && patch.slice(0, patch.lastIndexOf('.')) !== pkg
+  return {
+    path: sourcePath(pkg, 'PatchJson'),
+    content: fileText([
+      `package ${pkg};`,
+      '',
+      lines(
+        own && `import ${patch};`,
+        'import org.springframework.context.annotation.Bean;',
+        'import org.springframework.context.annotation.Configuration;',
+        'import tools.jackson.core.JsonParser;',
+        'import tools.jackson.databind.BeanProperty;',
+        'import tools.jackson.databind.DeserializationContext;',
+        'import tools.jackson.databind.JavaType;',
+        'import tools.jackson.databind.ValueDeserializer;',
+        'import tools.jackson.databind.module.SimpleModule;',
+      ).sort(),
+      patch === 'Patch' && '// TODO: the input does not say where Patch lives: import it here.',
+      '',
+      javaDoc(
+        'Reads a field of an update into a Patch: a field that comes, even as null, is Patch.of(its value); one left out\nstays null, which the services take as absent.',
+      ),
+      '@Configuration',
+      'public class PatchJson {',
+      '',
+      '    @Bean',
+      '    @SuppressWarnings({"unchecked", "rawtypes"})',
+      '    SimpleModule patchModule() {',
+      '        SimpleModule module = new SimpleModule("Patch");',
+      '        module.addDeserializer((Class) Patch.class, new PatchDeserializer(null));',
+      '        return module;',
+      '    }',
+      '',
+      '    /** The deserializer of one field, which knows the type its Patch holds. */',
+      '    static final class PatchDeserializer extends ValueDeserializer<Patch<?>> {',
+      '',
+      '        private final JavaType held;',
+      '',
+      '        PatchDeserializer(JavaType held) {',
+      '            this.held = held;',
+      '        }',
+      '',
+      '        @Override',
+      '        public ValueDeserializer<?> createContextual(DeserializationContext context, BeanProperty property) {',
+      '            JavaType type = property != null ? property.getType() : context.getContextualType();',
+      '            return new PatchDeserializer(type != null && type.containedTypeCount() > 0 ? type.containedType(0) : null);',
+      '        }',
+      '',
+      '        @Override',
+      '        public Patch<?> deserialize(JsonParser parser, DeserializationContext context) {',
+      '            return Patch.of(held == null ? context.readValue(parser, Object.class) : context.readValue(parser, held));',
+      '        }',
+      '',
+      '        @Override',
+      '        public Patch<?> getNullValue(DeserializationContext context) {',
+      '            return Patch.of(null);',
+      '        }',
+      '    }',
+      '}',
+    ]),
+  }
+}
+
 function errorPageFile(pkg: string): GeneratedFile {
   const answer = (status: string, title: string, detail: string) =>
     `            case ${status} -> problem(status, ${quoted(title)}, ${quoted(detail)});`
@@ -1042,6 +1118,7 @@ export function writeSpringBoot(plan: HttpPlan): GeneratedFile[] {
     errorsFile(plan, pkg),
     errorPageFile(pkg),
     guardFile(pkg),
+    ...(patchClass(plan) ? [patchFile(pkg, patchClass(plan)!)] : []),
     ...securityFiles(plan, pkg),
   ]
   const beans = beansFile(plan, pkg)
