@@ -239,7 +239,59 @@ EN = SimpleNamespace(
     },
     problem=_problem_en,
     workspace_parts={"controllers": "Controllers", "endpoints": "Endpoints", "project": "Project"},
-    empty_parts={"project": "Writing the HTTP layer is being built."},
+    project_empty="The HTTP layer appears here once the controllers are read.",
+    nothing_to_write="Nothing to write yet: confirm the access of a resource in the Endpoints pane.",
+    todo_count=lambda count: f"{_en_number(count)} {_plural(count, 'TODO', 'TODOs')} to complete",
+    copy="Copy",
+    copied="Copied",
+    save_file="Save file",
+    save_zip=lambda count: f"Save .zip ({_en_number(count)} {_plural(count, 'file', 'files')})",
+    saved=lambda name: f"Saved as “{name}”.",
+    settings_label="Settings of the HTTP layer",
+    framework_label="Framework",
+    no_language="Read the controllers first",
+    frameworks={
+        "fastapi": "FastAPI",
+        "djangoRest": "Django REST framework",
+        "springBoot": "Spring Boot",
+        "laravel": "Laravel",
+        "symfony": "Symfony",
+        "aspnetCore": "ASP.NET Core",
+        "express": "Express",
+        "nestjs": "NestJS",
+    },
+    has_app_label=lambda framework: f"Do you already have a {framework} application?",
+    has_app_yes="Yes: only the HTTP layer",
+    has_app_no="No: also the minimal application",
+    has_app_notice="Only the files of the HTTP layer are written. HTTP-LAYER.md says what to add to your application.",
+    no_app_notice=(
+        "The minimal application of the framework is written too, to start it. Nothing of the controllers or of their"
+        " services."
+    ),
+    auth_label="Authentication",
+    auths={"none": "None", "apiKey": "API key", "jwt": "JWT with roles"},
+    validation_label="Validation",
+    validations={
+        "http": "HTTP only (recommended)",
+        "rules": "HTTP and the rules of the DTO",
+        "none": "None: the controller checks it all",
+    },
+    default_access_label="Who may call by default",
+    no_auth_notice="Without authentication every endpoint is public: anyone may call them.",
+    key_roles_notice=(
+        "An API key carries no roles: the endpoints for some roles take any valid key. Choose JWT to tell roles apart."
+    ),
+    ownership_notice=lambda count: (
+        f"{_en_number(count)} {_plural(count, 'endpoint chooses', 'endpoints choose')} an object by a key in the path:"
+        " whether it belongs to the caller depends on your business. The code says TODO(security) where to check it."
+    ),
+    not_done_notice=(
+        "Not done here: HTTPS, rate limiting, user management and issuing tokens. They depend on where the API runs."
+    ),
+    verified="Verified: these settings build and pass their tests in Docker.",
+    not_verified="Not verified yet: these settings have not passed the tests in Docker.",
+    file_label=lambda path: f"Content of {path}",
+    file_tree_label="Generated files",
     developed_by="Developed by",
 )
 
@@ -375,7 +427,61 @@ ES = SimpleNamespace(
     },
     problem=_problem_es,
     workspace_parts={"controllers": "Controladores", "endpoints": "Endpoints", "project": "Proyecto"},
-    empty_parts={"project": "La escritura de la capa HTTP está en construcción."},
+    project_empty="La capa HTTP aparece aquí cuando se leen los controladores.",
+    nothing_to_write="Aún no hay nada que escribir: confirma el acceso de un recurso en el panel Endpoints.",
+    todo_count=lambda count: f"{_es_number(count)} {_plural(count, 'TODO', 'TODO')} por completar",
+    copy="Copiar",
+    copied="Copiado",
+    save_file="Guardar archivo",
+    save_zip=lambda count: f"Guardar .zip ({_es_number(count)} {_plural(count, 'archivo', 'archivos')})",
+    saved=lambda name: f"Guardado como «{name}».",
+    settings_label="Ajustes de la capa HTTP",
+    framework_label="Framework",
+    no_language="Lee antes los controladores",
+    frameworks={
+        "fastapi": "FastAPI",
+        "djangoRest": "Django REST framework",
+        "springBoot": "Spring Boot",
+        "laravel": "Laravel",
+        "symfony": "Symfony",
+        "aspnetCore": "ASP.NET Core",
+        "express": "Express",
+        "nestjs": "NestJS",
+    },
+    has_app_label=lambda framework: f"¿Ya tienes una aplicación {framework}?",
+    has_app_yes="Sí: solo la capa HTTP",
+    has_app_no="No: también la aplicación mínima",
+    has_app_notice="Solo se escriben los archivos de la capa HTTP. HTTP-LAYER.md dice qué añadir a tu aplicación.",
+    no_app_notice=(
+        "También se escribe la aplicación mínima del framework, para arrancarla. Nada de los controladores ni de sus"
+        " servicios."
+    ),
+    auth_label="Autenticación",
+    auths={"none": "Ninguna", "apiKey": "Clave de API", "jwt": "JWT con roles"},
+    validation_label="Validación",
+    validations={
+        "http": "Solo HTTP (recomendada)",
+        "rules": "HTTP y reglas del DTO",
+        "none": "Ninguna: todo lo valida el controlador",
+    },
+    default_access_label="Quién llama por defecto",
+    no_auth_notice="Sin autenticación todos los endpoints son públicos: cualquiera puede llamarlos.",
+    key_roles_notice=(
+        "Una clave de API no lleva roles: los endpoints para algunos roles aceptan cualquier clave válida. Elige JWT"
+        " para distinguir roles."
+    ),
+    ownership_notice=lambda count: (
+        f"{_es_number(count)} {_plural(count, 'endpoint elige', 'endpoints eligen')} un objeto por una clave de la"
+        " ruta: si es de quien llama depende de tu negocio. El código marca con TODO(security) dónde comprobarlo."
+    ),
+    not_done_notice=(
+        "Aquí no se hace: HTTPS, límite de peticiones, gestión de usuarios ni emisión de tokens. Dependen de dónde se"
+        " despliegue la API."
+    ),
+    verified="Verificado: con estos ajustes compila y pasa sus pruebas en Docker.",
+    not_verified="Aún sin verificar: estos ajustes no han pasado las pruebas en Docker.",
+    file_label=lambda path: f"Contenido de {path}",
+    file_tree_label="Archivos generados",
     developed_by="Desarrollado por",
 )
 
