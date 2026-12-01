@@ -117,6 +117,7 @@ def read_controller_contract(text: str, language: str | None) -> dict:
     types = [
         {
             "name": type_["name"],
+            "module": _text(type_.get("module")) or "",
             "fields": [
                 {
                     "name": field["name"],

@@ -59,7 +59,8 @@ export interface ControllerContract {
   language: LanguageId
   container: string
   paging: 'offset' | 'cursor' | 'page' | 'none'
-  types: { name: string; fields: ContractField[] }[]
+  /** The types it lists, with the module CRUD2Controller wrote them in ('' when it does not say) */
+  types: { name: string; module: string; fields: ContractField[] }[]
   errors: DomainError[]
   controllers: ContractController[]
 }
@@ -157,6 +158,7 @@ export function readControllerContract(json: string, language: LanguageId | null
     .filter((type) => typeof type.name === 'string')
     .map((type) => ({
       name: type.name as string,
+      module: text(type.module) ?? '',
       fields: objects(type.fields)
         .filter((field) => typeof field.name === 'string')
         .map((field): ContractField => ({

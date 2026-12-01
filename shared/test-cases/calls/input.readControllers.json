@@ -1624,6 +1624,7 @@
      "types": [
       {
        "name": "ProductCreate",
+       "module": "",
        "fields": [
         {
          "name": "sku",
@@ -1653,6 +1654,7 @@
       },
       {
        "name": "ProductRead",
+       "module": "",
        "fields": [
         {
          "name": "id",
@@ -3705,6 +3707,7 @@
      "types": [
       {
        "name": "BookResponse",
+       "module": "controllers.responses",
        "fields": [
         {
          "name": "isbn",
@@ -3734,6 +3737,7 @@
       },
       {
        "name": "Book",
+       "module": "",
        "fields": [
         {
          "name": "isbn",
