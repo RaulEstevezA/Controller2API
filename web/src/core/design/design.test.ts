@@ -45,6 +45,27 @@ describe('buildDesign', () => {
     expect(create.errors).toEqual([])
   })
 
+  it('puts every part of a composite key in the path', () => {
+    const text = [
+      'package app;',
+      '',
+      'public record OrderLineUpdate(int quantity) {}',
+      'public record OrderLineRead(long orderId, int line, int quantity) {}',
+      '',
+      'public class OrderLineController {',
+      '    public OrderLineRead get(long orderId, int line) { return null; }',
+      '    public OrderLineRead update(long orderId, int line, OrderLineUpdate changes) { return null; }',
+      '    public void delete(long orderId, int line) {}',
+      '}',
+    ].join('\n')
+    const input = designInputOf(readControllers({ text, language: 'java', contract: '' }))!
+    expect(buildDesign(input, NO_EDITS).resources[0].endpoints.map((endpoint) => `${endpoint.method} ${endpoint.path}`)).toEqual([
+      'GET /order-lines/{orderId}/{line}',
+      'PUT /order-lines/{orderId}/{line}',
+      'DELETE /order-lines/{orderId}/{line}',
+    ])
+  })
+
   it('exposes nothing until the access of the resource is confirmed, and actions until they are confirmed', () => {
     const before = design('shop')
     expect(before.pending).toBe(2)

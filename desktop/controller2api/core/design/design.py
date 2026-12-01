@@ -76,6 +76,15 @@ def _roles_of(operation: dict, kind: str, type_names: set[str], listed: list[dic
                 roles.append("other")
     if kind == "custom" and roles and roles[0] == "other" and parameters and _key_named(parameters[0]["name"]):
         roles[0] = "key"
+    # A composite key (`orderId, line`): the values right after the key of a get or a delete are part of it, and so
+    # are the ones between the key and the body of an update (`update(orderId, line, changes)`)
+    start = roles.index("key") + 1 if "key" in roles else 0
+    if kind == "update":
+        end = roles.index("body", start) if "body" in roles[start:] else -1
+    else:
+        end = len(roles) if kind in ("get", "delete") else -1
+    if start > 0 and end > start and all(role == "other" for role in roles[start:end]):
+        roles[start:end] = ["key"] * (end - start)
     return roles
 
 

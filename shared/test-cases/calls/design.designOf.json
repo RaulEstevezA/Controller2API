@@ -2668,5 +2668,216 @@
    "design": null,
    "problems": []
   }
+ },
+ {
+  "args": [
+   {
+    "text": "package app;\n\npublic record OrderLineUpdate(int quantity) {}\npublic record OrderLineRead(long orderId, int line, int quantity) {}\n\npublic class OrderLineController {\n    public OrderLineRead get(long orderId, int line) { return null; }\n    public OrderLineRead update(long orderId, int line, OrderLineUpdate changes) { return null; }\n    public void delete(long orderId, int line) {}\n}",
+    "language": "java",
+    "contract": ""
+   },
+   {
+    "resources": {},
+    "endpoints": {}
+   }
+  ],
+  "result": {
+   "design": {
+    "resources": [
+     {
+      "controller": "OrderLineController",
+      "resource": "OrderLine",
+      "base": "/order-lines",
+      "baseDeclared": false,
+      "access": {
+       "available": [
+        "read",
+        "update",
+        "delete"
+       ],
+       "recommended": {
+        "read": true,
+        "create": false,
+        "update": true,
+        "delete": true
+       },
+       "allowed": {
+        "read": true,
+        "create": false,
+        "update": true,
+        "delete": true
+       },
+       "confirmed": false
+      },
+      "endpoints": [
+       {
+        "id": "OrderLineController.get",
+        "operation": "get",
+        "kind": "get",
+        "group": "read",
+        "confidence": "probable",
+        "reasons": [
+         {
+          "code": "verb",
+          "verb": "get"
+         },
+         {
+          "code": "signature"
+         }
+        ],
+        "pending": false,
+        "included": true,
+        "exposed": false,
+        "method": "GET",
+        "path": "/order-lines/{orderId}/{line}",
+        "status": 200,
+        "name": "getOrderLine",
+        "summary": "Get an order line",
+        "access": "default",
+        "roles": [],
+        "parameters": [
+         {
+          "name": "orderId",
+          "in": "path",
+          "type": "long",
+          "optional": false
+         },
+         {
+          "name": "line",
+          "in": "path",
+          "type": "int",
+          "optional": false
+         }
+        ],
+        "body": null,
+        "response": {
+         "type": "OrderLineRead",
+         "shape": "one"
+        },
+        "errors": [
+         "notFound"
+        ],
+        "pagination": false,
+        "filters": [],
+        "declared": false,
+        "edited": []
+       },
+       {
+        "id": "OrderLineController.update",
+        "operation": "update",
+        "kind": "update",
+        "group": "update",
+        "confidence": "probable",
+        "reasons": [
+         {
+          "code": "verb",
+          "verb": "update"
+         },
+         {
+          "code": "signature"
+         }
+        ],
+        "pending": false,
+        "included": true,
+        "exposed": false,
+        "method": "PUT",
+        "path": "/order-lines/{orderId}/{line}",
+        "status": 200,
+        "name": "updateOrderLine",
+        "summary": "Update an order line",
+        "access": "default",
+        "roles": [],
+        "parameters": [
+         {
+          "name": "orderId",
+          "in": "path",
+          "type": "long",
+          "optional": false
+         },
+         {
+          "name": "line",
+          "in": "path",
+          "type": "int",
+          "optional": false
+         },
+         {
+          "name": "changes",
+          "in": "body",
+          "type": "OrderLineUpdate",
+          "optional": false
+         }
+        ],
+        "body": "OrderLineUpdate",
+        "response": {
+         "type": "OrderLineRead",
+         "shape": "one"
+        },
+        "errors": [
+         "notFound"
+        ],
+        "pagination": false,
+        "filters": [],
+        "declared": false,
+        "edited": []
+       },
+       {
+        "id": "OrderLineController.delete",
+        "operation": "delete",
+        "kind": "delete",
+        "group": "delete",
+        "confidence": "probable",
+        "reasons": [
+         {
+          "code": "verb",
+          "verb": "delete"
+         },
+         {
+          "code": "signature"
+         }
+        ],
+        "pending": false,
+        "included": true,
+        "exposed": false,
+        "method": "DELETE",
+        "path": "/order-lines/{orderId}/{line}",
+        "status": 204,
+        "name": "deleteOrderLine",
+        "summary": "Delete an order line",
+        "access": "default",
+        "roles": [],
+        "parameters": [
+         {
+          "name": "orderId",
+          "in": "path",
+          "type": "long",
+          "optional": false
+         },
+         {
+          "name": "line",
+          "in": "path",
+          "type": "int",
+          "optional": false
+         }
+        ],
+        "body": null,
+        "response": {
+         "type": null,
+         "shape": "none"
+        },
+        "errors": [
+         "notFound"
+        ],
+        "pagination": false,
+        "filters": [],
+        "declared": false,
+        "edited": []
+       }
+      ]
+     }
+    ],
+    "pending": 1
+   },
+   "problems": []
+  }
  }
 ]

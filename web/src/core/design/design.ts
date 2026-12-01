@@ -213,6 +213,11 @@ function rolesOf(operation: OperationAnalysis, kind: OperationKind, typeNames: S
         })
   if (kind === 'custom' && roles[0] === 'other' && operation.operation.parameters[0] && keyNamed(operation.operation.parameters[0].name))
     roles[0] = 'key'
+  // A composite key (`orderId, line`): the values right after the key of a get or a delete are part of it, and so
+  // are the ones between the key and the body of an update (`update(orderId, line, changes)`)
+  const start = roles.indexOf('key') + 1
+  const end = kind === 'update' ? roles.indexOf('body', start) : kind === 'get' || kind === 'delete' ? roles.length : -1
+  if (start > 0 && end > start && roles.slice(start, end).every((role) => role === 'other')) roles.fill('key', start, end)
   return roles
 }
 
