@@ -26,7 +26,7 @@ A new framework is a new writer registered next to the others (`core/generate/re
 ## Folders
 
 ```text
-.github/workflows/          CI (with a dependency audit) and the desktop releases
+.github/workflows/          Checks and publishing of the web (with a dependency audit), and the desktop releases
 docs/                       Architecture, decisions and verification
 web/                        The web application (React + TypeScript + Vite)
 ├── public/                 Static files served as they are (favicon)
