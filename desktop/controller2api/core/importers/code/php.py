@@ -188,7 +188,37 @@ class _Reader:
         self.apply_doc_generics(type_, prefix.doc_raw)
         self.file["types"].append(type_)
         self.body(type_)
+        self.eloquent_fields(type_, prefix.doc_raw)
         return True
+
+    def eloquent_fields(self, type_: dict, doc_raw: str | None) -> None:
+        """An Eloquent model declares its columns only in its docblock (`@property string|null $name`): its properties
+        are Eloquent's settings (`$table`, `$casts`). Its fields are then the documented ones; `@property-read` are not
+        written, so they are left out."""
+        if not doc_raw or not any(_simple(item["name"]) == "Model" for item in type_["supertypes"]):
+            return
+        documented = re.findall(r"@property\s+([^\s$]+)\s+\$(\w+)", doc_raw)
+        if not documented:
+            return
+        fields = []
+        for type_text, name in documented:
+            try:
+                declared = read_type(Cursor(tokenize(type_text, LEXER)), SYNTAX)
+            except LexError:
+                # A type the reader does not know: the field stays without one
+                declared = None
+            fields.append(
+                {
+                    "name": name,
+                    "type": declared,
+                    "typeText": type_text,
+                    "annotations": [],
+                    "static": False,
+                    "public": True,
+                    "source": type_["source"],
+                }
+            )
+        type_["fields"] = fields
 
     def apply_doc_generics(self, type_: dict, doc_raw: str | None) -> None:
         """`@extends Repository<Product>`: the arguments are given to the parent type of the same name."""

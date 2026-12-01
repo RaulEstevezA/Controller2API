@@ -60,6 +60,32 @@ enum Status: string
 `
 
 describe('phpReader', () => {
+  it('reads the columns of an Eloquent model from its docblock, not its settings', () => {
+    const file = read(
+      [
+        '<?php',
+        'namespace App\\Entities;',
+        'use Illuminate\\Database\\Eloquent\\Model;',
+        '/**',
+        ' * A row of the "categories" table.',
+        ' *',
+        ' * @property int|null $id',
+        ' * @property string $name',
+        ' * @property-read string $label',
+        ' */',
+        'class Category extends Model',
+        '{',
+        "    protected $table = 'categories';",
+        '    public $timestamps = false;',
+        '}',
+      ].join('\n'),
+    )
+    expect(file.types[0].fields.map((field) => [field.name, field.typeText])).toEqual([
+      ['id', 'int|null'],
+      ['name', 'string'],
+    ])
+  })
+
   it('reads the namespace and every kind of use', () => {
     const file = read(ENTITY)
     expect(file.module).toBe('App\\Entity')

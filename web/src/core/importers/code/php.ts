@@ -171,7 +171,28 @@ class Reader {
     this.applyDocGenerics(type, prefix.docRaw)
     this.file.types.push(type)
     this.body(type)
+    this.eloquentFields(type, prefix.docRaw)
     return true
+  }
+
+  /**
+   * An Eloquent model declares its columns only in its docblock (`@property string|null $name`): its properties are
+   * Eloquent's settings (`$table`, `$casts`). Its fields are then the documented ones; `@property-read` are not
+   * written, so they are left out.
+   */
+  private eloquentFields(type: TypeDecl, docRaw: string | undefined): void {
+    if (!docRaw || !type.supertypes.some((supertype) => supertype.name.split('\\').pop() === 'Model')) return
+    const documented = [...docRaw.matchAll(/@property\s+([^\s$]+)\s+\$(\w+)/g)]
+    if (documented.length === 0) return
+    type.fields = documented.map(([, typeText, name]) => {
+      let declared: TypeRef | null = null
+      try {
+        declared = readType(new Cursor(tokenize(typeText, LEXER)), SYNTAX)
+      } catch {
+        // A type the reader does not know: the field stays without one
+      }
+      return { name, type: declared, typeText, annotations: [], static: false, public: true, source: type.source }
+    })
   }
 
   /**
