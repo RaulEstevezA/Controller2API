@@ -80,16 +80,24 @@ const KIND_NAMES: [FieldKind, string[]][] = [
 
 const KIND_OF_NAME = new Map(KIND_NAMES.flatMap(([kind, names]) => names.map((name) => [name, kind] as const)))
 
-/** Wrappers that only say a value may be missing: the kind is the one of what they hold. */
-const WRAPPERS = new Set(['Optional', 'Nullable', 'Maybe'])
+/**
+ * Wrappers that only say a value may be missing: the kind is the one of what they hold. `Patch` is DB2CRUD's field
+ * of an update, which may be left out (decision 33).
+ */
+const WRAPPERS = new Set(['Optional', 'Nullable', 'Maybe', 'Patch'])
 
 const simple = (name: string) => name.split(/[.\\]/).pop()!
+
+/** Whether a type only wraps a value that may be missing (`Optional<String>`, `Patch<String>`). */
+export const isWrapper = (type: TypeRef | null) => type !== null && WRAPPERS.has(simple(type.name))
 
 /** The kind of a type as written, or `null` when it is not known (`object` for a type of the input). */
 export function fieldKind(type: TypeRef | null, classes: ReadonlySet<string>): FieldKind | null {
   if (!type) return null
   const name = simple(type.name)
   if (WRAPPERS.has(name) && type.args.length === 1) return fieldKind(type.args[0], classes)
+  // PHP writes `Patch` without what it holds (only its docblock says it): any value
+  if (name === 'Patch' && type.args.length === 0) return null
   // `Annotated[str, Field(max_length=80)]` is a str with rules
   if (name === 'Annotated' && type.args.length >= 1) return fieldKind(type.args[0], classes)
   if (name === '|') {

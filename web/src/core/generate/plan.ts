@@ -10,7 +10,7 @@ import { blockedEndpoints, type Problem } from '../design/validate.ts'
 import type { ControllerContract } from '../importers/contract/controllerContract.ts'
 import type { ControllerSurface, LanguageId } from '../surface/types.ts'
 import { words } from '../analysis/words.ts'
-import { errorKindOf, fieldKind, optionalField, type FieldKind } from './kinds.ts'
+import { errorKindOf, fieldKind, isWrapper, optionalField, type FieldKind } from './kinds.ts'
 import { rulesOf, type FieldRules } from './rules.ts'
 import { frameworkFor, type FrameworkId, type GenerationSettings } from './settings.ts'
 
@@ -194,7 +194,8 @@ function fieldsOf(type: TypeDecl, contract: ControllerContract | null, classes: 
     (field) => !field.static && !field.annotations.some((annotation) => RELATIONS.has(simple(annotation.name))),
   )
   return declared.map((field) => {
-    const fromContract = listed?.fields.find((item) => item.name === field.name)
+    // A wrapper (`Patch<String>`) says more than the contract, which may take it for an object
+    const fromContract = isWrapper(field.type) ? undefined : listed?.fields.find((item) => item.name === field.name)
     return {
       name: field.name,
       type: field.typeText || null,

@@ -34,13 +34,19 @@ _KIND_NAMES: list[tuple[str, list[str]]] = [
 
 _KIND_OF_NAME = {name: kind for kind, names in _KIND_NAMES for name in names}
 
-# Wrappers that only say a value may be missing: the kind is the one of what they hold
-_WRAPPERS = {"Optional", "Nullable", "Maybe"}
+# Wrappers that only say a value may be missing: the kind is the one of what they hold. `Patch` is DB2CRUD's field of
+# an update, which may be left out (decision 33)
+_WRAPPERS = {"Optional", "Nullable", "Maybe", "Patch"}
 _EMPTY = ("None", "null", "undefined")
 
 
 def _simple(name: str) -> str:
     return re.split(r"[.\\]", name)[-1]
+
+
+def is_wrapper(type_: dict | None) -> bool:
+    """Whether a type only wraps a value that may be missing (`Optional<String>`, `Patch<String>`)."""
+    return bool(type_) and _simple(type_["name"]) in _WRAPPERS
 
 
 def field_kind(type_: dict | None, classes: set[str]) -> str | None:
@@ -51,6 +57,9 @@ def field_kind(type_: dict | None, classes: set[str]) -> str | None:
     args = type_.get("args") or []
     if name in _WRAPPERS and len(args) == 1:
         return field_kind(args[0], classes)
+    # PHP writes `Patch` without what it holds (only its docblock says it): any value
+    if name == "Patch" and not args:
+        return None
     # `Annotated[str, Field(max_length=80)]` is a str with rules
     if name == "Annotated" and len(args) >= 1:
         return field_kind(args[0], classes)

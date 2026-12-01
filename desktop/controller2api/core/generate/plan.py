@@ -9,7 +9,7 @@ import re
 
 from ..analysis.words import words
 from ..design.validate import blocked_endpoints
-from .kinds import error_kind_of, field_kind, optional_field
+from .kinds import error_kind_of, field_kind, is_wrapper, optional_field
 from .rules import rules_of
 from .settings import framework_for
 
@@ -120,8 +120,11 @@ def _fields_of(type_: dict, contract: dict | None, classes: set[str]) -> list[di
             continue
         if any(_simple(annotation["name"]) in _RELATIONS for annotation in field.get("annotations") or []):
             continue
+        # A wrapper (`Patch<String>`) says more than the contract, which may take it for an object
         from_contract = (
-            next((item for item in listed["fields"] if item["name"] == field["name"]), None) if listed else None
+            next((item for item in listed["fields"] if item["name"] == field["name"]), None)
+            if listed and not is_wrapper(field.get("type"))
+            else None
         )
         kind = (
             from_contract["kind"]
