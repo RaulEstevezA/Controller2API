@@ -16,7 +16,7 @@ Qué hace la herramienta y su filosofía están en el [README principal](../READ
 | Linux (x64) | [Controller2API-Linux.tar.gz](https://github.com/RaulEstevezA/Controller2API/releases/latest/download/Controller2API-Linux.tar.gz) |
 | Linux (ARM64, Ubuntu 24.04 o más nueva) | [Controller2API-Linux-ARM64.tar.gz](https://github.com/RaulEstevezA/Controller2API/releases/latest/download/Controller2API-Linux-ARM64.tar.gz) |
 
-Todas las versiones están en [Releases](https://github.com/RaulEstevezA/Controller2API/releases). Los enlaces funcionan en cuanto se publique la primera versión.
+Todas las versiones están en [Releases](https://github.com/RaulEstevezA/Controller2API/releases).
 
 > [!NOTE]
 > La aplicación empaquetada se ha compilado y comprobado en **macOS** (Apple Silicon). Las versiones de Windows y Linux las compila GitHub Actions y pasan los tests y una prueba de arranque automática, pero nadie las ha usado todavía en un equipo real. Si encuentras algún problema, escríbeme a [contact.raulesteveza@gmail.com](mailto:contact.raulesteveza@gmail.com).

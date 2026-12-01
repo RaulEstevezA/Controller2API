@@ -1,10 +1,12 @@
 # Changelog
 
-Notable changes to Controller2API, the web and the desktop version together. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and versions follow [Semantic Versioning](https://semver.org/). Desktop releases will be tagged `v<version>` and published on [Releases](https://github.com/RaulEstevezA/Controller2API/releases).
+Notable changes to Controller2API, the web and the desktop version together. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and versions follow [Semantic Versioning](https://semver.org/). Desktop releases are tagged `v<version>` and published on [Releases](https://github.com/RaulEstevezA/Controller2API/releases).
 
 ## [Unreleased]
 
-Nothing has been published yet. Until November 2026 this repository turned data models into whole API projects (as Model2API); that role now belongs to [DB2CRUD](https://github.com/RaulEstevezA/DB2CRUD) and [CRUD2Controller](https://github.com/RaulEstevezA/CRUD2Controller), and Controller2API writes only the HTTP layer of existing controllers.
+## [0.1.0] - 2026-12-01
+
+The first version of Controller2API as it is now. Until November 2026 this repository turned data models into whole API projects (as Model2API); that role now belongs to [DB2CRUD](https://github.com/RaulEstevezA/DB2CRUD) and [CRUD2Controller](https://github.com/RaulEstevezA/CRUD2Controller), and Controller2API writes only the HTTP layer of existing controllers.
 
 ### Added
 
@@ -24,4 +26,5 @@ Nothing has been published yet. Until November 2026 this repository turned data 
 
 - Reading data models, proposing resources from them, persistence, and the generators of Ktor, Axum and Vapor, with their shared cases and their Docker verification.
 
-[Unreleased]: https://github.com/RaulEstevezA/Controller2API/commits/main
+[Unreleased]: https://github.com/RaulEstevezA/Controller2API/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/RaulEstevezA/Controller2API/releases/tag/v0.1.0
