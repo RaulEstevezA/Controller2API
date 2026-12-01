@@ -1,0 +1,3 @@
+# Alerts of the ZAP scan that are ignored, one per line: the rule id, IGNORE, and why. Any other warning fails.
+10116	IGNORE	(About the version of ZAP itself, not about the API)
+10106	IGNORE	(HTTPS belongs to where the API runs, not to the layer: decision 29 leaves it to the deployment and HTTP-LAYER.md says so)
