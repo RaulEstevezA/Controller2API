@@ -9,7 +9,7 @@ description = "Desktop tool that writes the REST API of the controllers a progra
 readme = "README_en.md"
 license = "MIT"
 authors = [{ name = "Raul Estevez" }]
-requires-python = ">=3.11"
+requires-python = ">=3.12"
 dependencies = ["PySide6>=6.10"]
 
 [project.optional-dependencies]
@@ -32,13 +32,13 @@ testpaths = ["tests"]
 
 [tool.ruff]
 line-length = 120
-target-version = "py311"
+target-version = "py312"
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B"]
 
 [tool.ruff.lint.per-file-ignores]
 # Generators hold the lines of the files they write, as they are
-"controller2api/core/generators/**" = ["E501"]
+"controller2api/core/generate/**" = ["E501"]
 # Interface texts are kept whole, so each one reads as a sentence
 "controller2api/ui/i18n.py" = ["E501"]
