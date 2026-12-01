@@ -6,6 +6,7 @@
  */
 import { useDeferredValue, useMemo, useState } from 'react'
 import { designInputOf, EMPTY_INPUT, readControllers, type ControllerInput } from './app/controllerInput.ts'
+import { takeAtStart } from './app/handoff.ts'
 import { ControllersPane } from './components/controllers/ControllersPane.tsx'
 import { EndpointsPane } from './components/endpoints/EndpointsPane.tsx'
 import { ProjectPane } from './components/project/ProjectPane.tsx'
@@ -28,7 +29,8 @@ import './App.css'
 export default function App() {
   const { t } = useI18n()
   // The input stays in memory only: it may be private code (personal_web_style UX_GUIDE.md)
-  const [input, setInput] = useState<ControllerInput>(EMPTY_INPUT)
+  // Controllers handed over by CRUD2Controller arrive loaded, saying where they come from
+  const [input, setInput] = useState<ControllerInput>(() => takeAtStart() ?? EMPTY_INPUT)
   // Reading waits a frame so typing in a large text stays fluid
   const deferred = useDeferredValue(input)
   const read = useMemo(() => readControllers(deferred), [deferred])

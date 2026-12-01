@@ -5,6 +5,7 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import App from './App.tsx'
+import { resetTakenAtStart } from './app/handoff.ts'
 import { I18nProvider } from './i18n/I18nProvider.tsx'
 
 function renderApp() {
@@ -18,6 +19,8 @@ function renderApp() {
 describe('App', () => {
   beforeEach(() => {
     localStorage.setItem('lang', 'en')
+    sessionStorage.clear()
+    resetTakenAtStart()
   })
   // Without vitest globals, Testing Library does not unmount between tests on its own
   afterEach(cleanup)
@@ -103,5 +106,20 @@ describe('App', () => {
     fireEvent.change(screen.getByRole('combobox', { name: 'Authentication' }), { target: { value: 'none' } })
     expect(screen.getByText('Without authentication every endpoint is public: anyone may call them.')).not.toBeNull()
     expect(JSON.parse(localStorage.getItem('controller2api.settings') ?? '{}')).toMatchObject({ framework: 'djangoRest', auth: 'none' })
+  })
+
+  it('opens with the controllers CRUD2Controller handed over, saying where they come from', () => {
+    const controller = 'package app;\n\npublic class ProductController {\n    public void delete(Long id) {}\n}\n'
+    const handoff = {
+      format: 'controller-handoff',
+      version: 1,
+      from: 'crud2controller',
+      files: [{ path: 'src/main/java/app/ProductController.java', content: controller }],
+      contract: JSON.stringify({ format: 'controller-contract', version: 1, stack: { language: 'java' }, controllers: [], types: [] }),
+    }
+    sessionStorage.setItem('controller2api.incoming', JSON.stringify(handoff))
+    renderApp()
+    expect(screen.getByText(/Controllers received from CRUD2Controller · Java · 1 controller/)).not.toBeNull()
+    expect(sessionStorage.getItem('controller2api.incoming')).toBeNull()
   })
 })
