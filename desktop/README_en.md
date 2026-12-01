@@ -2,7 +2,7 @@
 
 Desktop version of Controller2API: Python + PySide6.
 
-It does the same as the web version, on your computer and without a browser, and passes the same test cases from [`shared/test-cases/`](../shared/README.md). Like the web version, it is being rebuilt to read controllers and does not read or write anything yet.
+It does the same as the web version, on your computer and without a browser, and passes the same test cases from [`shared/test-cases/`](../shared/README.md).
 
 What the tool does and its philosophy are in the [main README](../README_en.md).
 
@@ -38,10 +38,11 @@ The code is the one in this repository, and the files are built by GitHub Action
 
 - It works without going online: there are no links to the other tools.
 - The Controllers and Endpoints panes are side by side and the Project pane is under them; the dividers between them can be dragged.
+- The generated files are saved with the system's dialog (one file or the whole .zip), which opens in the Downloads folder.
 
 ## Run locally
 
-Requirements: Python 3.11 or newer.
+Requirements: Python 3.12 or newer.
 
 ```bash
 cd desktop
@@ -67,10 +68,12 @@ The result is in `dist/`: `Controller2API.app` on macOS and a `Controller2API` f
 
 ```
 controller2api/
+  core/          The mirror of web/src/core/: reading the controllers, the endpoint design, the HTTP layer of each
+                 framework (generate/), the OpenAPI contract and the .zip; no Qt
   ui/            The window (PySide6): presentation, the three panes, texts and theme
   assets/        The icon, the same SVG as web/public/favicon.svg
 packaging/       PyInstaller spec, launcher, smoke test and icons
-tests/           The window
+tests/           The shared cases of shared/test-cases/ and the window
 ```
 
 ## Developer
